@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "aegischain.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aegischain.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: 443
+      targetPort: {{ .Values.service.port }}
+      protocol: TCP
+      name: https
+  selector:
+    app.kubernetes.io/name: {{ include "aegischain.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}

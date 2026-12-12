@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "aegischain.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aegischain.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "aegischain.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        {{- include "aegischain.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "aegischain.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: webhook
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - "--port={{ .Values.service.port }}"
+            - "--tls-cert-file=/app/certs/tls.crt"
+            - "--tls-key-file=/app/certs/tls.key"
+            - "--policies-dir=/app/policies"
+            - "--data-dir=/app/policies/data"
+            - "--public-key=/app/deploy/keys/cosign.pub"
+            - "--enforce-namespaces={{ join "," .Values.policies.enforceNamespaces }}"
+            - "--audit-namespaces={{ join "," .Values.policies.auditNamespaces }}"
+            - "--default-mode={{ if .Values.policies.enforceDefault }}enforce{{ else }}audit{{ end }}"
+            - "--timeout={{ .Values.webhook.timeoutSeconds }}"
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - containerPort: {{ .Values.service.port }}
+              name: https
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ .Values.service.port }}
+              scheme: HTTPS
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: {{ .Values.service.port }}
+              scheme: HTTPS
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tls-certs
+              mountPath: /app/certs
+              readOnly: true
+      volumes:
+        - name: tls-certs
+          secret:
+            secretName: aegischain-webhook-tls
