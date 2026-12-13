@@ -7,12 +7,18 @@ metadata:
     {{- include "aegischain.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  {{- if .Values.persistence.enabled }}
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "aegischain.name" . }}
       app.kubernetes.io/instance: {{ .Release.Name }}
   template:
     metadata:
+      annotations:
+        checksum/cosign-pub: {{ include (print $.Template.BasePath "/configmap-cosign.yaml") . | sha256sum }}
       labels:
         {{- include "aegischain.labels" . | nindent 8 }}
     spec:
@@ -35,9 +41,15 @@ spec:
             - "--audit-namespaces={{ join "," .Values.policies.auditNamespaces }}"
             - "--default-mode={{ if .Values.policies.enforceDefault }}enforce{{ else }}audit{{ end }}"
             - "--timeout={{ .Values.webhook.timeoutSeconds }}"
-          {{- if .Values.env }}
+          {{- if or .Values.riskScorer.enabled .Values.env }}
           env:
+            {{- if .Values.riskScorer.enabled }}
+            - name: RISK_SCORER_URL
+              value: "http://{{ include "aegischain.fullname" . }}-risk-scorer:{{ .Values.riskScorer.service.port }}"
+            {{- end }}
+            {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
           {{- end }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
@@ -65,11 +77,22 @@ spec:
             - name: tls-certs
               mountPath: /app/certs
               readOnly: true
+            - name: cosign-pub
+              mountPath: /etc/aegischain/cosign
+              readOnly: true
             - name: state-dir
               mountPath: /app/state
       volumes:
         - name: tls-certs
           secret:
             secretName: aegischain-webhook-tls
+        - name: cosign-pub
+          configMap:
+            name: {{ include "aegischain.fullname" . }}-cosign-pub
         - name: state-dir
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "aegischain.fullname" . }}-state
+          {{- else }}
           emptyDir: {}
+          {{- end }}

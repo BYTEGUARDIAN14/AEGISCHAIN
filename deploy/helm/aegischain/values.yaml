@@ -1,4 +1,4 @@
-replicaCount: 2
+replicaCount: 1
 
 image:
   repository: ghcr.io/byteaegis/aegischain
@@ -28,6 +28,30 @@ service:
   type: ClusterIP
   port: 8443
 
+riskScorer:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: aegischain/risk-scorer
+    pullPolicy: IfNotPresent
+    tag: "local"
+  service:
+    type: ClusterIP
+    port: 8088
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+persistence:
+  enabled: true
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  storageClass: ""
+
 env: []
 # Example:
 #   - name: AEGISCHAIN_REGISTRY_MAP
@@ -44,7 +68,8 @@ resources:
 webhook:
   failurePolicy: Fail
   timeoutSeconds: 5
-  publicKey: "/app/deploy/keys/cosign.pub"
+  publicKey: "/etc/aegischain/cosign/cosign.pub"
+  publicKeyData: ""
   stateFile: "/app/state/admission-state.json"
   certManager:
     enabled: true
