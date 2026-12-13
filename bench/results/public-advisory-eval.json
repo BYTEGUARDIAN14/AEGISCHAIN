@@ -1,8 +1,13 @@
 {
-  "timestamp": "2026-12-13T06:43:34Z",
+  "timestamp": "2026-12-13T08:25:45Z",
   "corpus_file": "risk-scorer/eval/public_advisory_corpus.json",
   "osv_snapshot_file": "risk-scorer/data/osv_malicious_snapshot.json",
   "osv_snapshot_entries": 200,
+  "snapshot_cutoff_by_ecosystem": {
+    "npm": "2026-12-08T20:53:38Z",
+    "pypi": "2026-11-20T00:31:21Z"
+  },
+  "malicious_snapshot_overlap_count": 0,
   "clean_allowlist_overlap_count": 0,
   "sources": [
     "https://api.github.com/advisories?type=malware&ecosystem=npm",
@@ -21,8 +26,26 @@
     "recall": 0.0,
     "f1_score": 0.0
   },
-  "osv_snapshot_lookup": {
-    "true_positives": 60,
+  "osv_snapshot_lookup_post_snapshot": {
+    "true_positives": 0,
+    "true_negatives": 40,
+    "false_positives": 0,
+    "false_negatives": 60,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1_score": 0.0
+  },
+  "combined_engine_post_snapshot": {
+    "true_positives": 0,
+    "true_negatives": 40,
+    "false_positives": 0,
+    "false_negatives": 60,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1_score": 0.0
+  },
+  "historical_snapshot_lookup_coverage": {
+    "true_positives": 200,
     "true_negatives": 40,
     "false_positives": 0,
     "false_negatives": 0,
@@ -30,600 +53,592 @@
     "recall": 1.0,
     "f1_score": 1.0
   },
-  "combined_engine": {
-    "true_positives": 60,
-    "true_negatives": 40,
-    "false_positives": 0,
-    "false_negatives": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1_score": 1.0
-  },
-  "note": "Heuristics-only vs known-malicious OSV MAL-* snapshot lookup reported separately. Clean corpus drawn from PyPI recent packages RSS and mid-catalog npm keyword search with 0 overlap against top_packages.json.",
+  "note": "Strict chronological split: OSV snapshot contains historical advisories; all 60 malicious test packages were published strictly after snapshot_cutoff_by_ecosystem (0/60 overlap). Heuristics vs snapshot lookup are reported separately.",
   "samples": [
+    {
+      "name": "dsh-blender-hud",
+      "ecosystem": "npm",
+      "label": "malicious",
+      "published_at": "2026-12-13T08:18:41Z",
+      "advisory_id": "GHSA-42qq-v8qw-r2xv",
+      "source": "https://github.com/advisories/GHSA-42qq-v8qw-r2xv",
+      "in_osv_snapshot": false,
+      "heuristics_score": 0,
+      "heuristics_predicted": "clean",
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
+    },
     {
       "name": "@piezas/mock-win32-x64",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-13T02:19:58Z",
       "advisory_id": "GHSA-4vhx-6c2m-55hv",
       "source": "https://github.com/advisories/GHSA-4vhx-6c2m-55hv",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "@yoonseoklee/lac",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-12T18:27:07Z",
       "advisory_id": "GHSA-xvpp-4q24-p64r",
       "source": "https://github.com/advisories/GHSA-xvpp-4q24-p64r",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "@zebbern/hacktricks-mcp",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-12T08:27:28Z",
       "advisory_id": "GHSA-pwmf-wpm2-3jgm",
       "source": "https://github.com/advisories/GHSA-pwmf-wpm2-3jgm",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "ing-feat-itsme-oidc-authentication",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T18:13:08Z",
       "advisory_id": "GHSA-43wm-q9mp-xc73",
       "source": "https://github.com/advisories/GHSA-43wm-q9mp-xc73",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "thinuzbaileys",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T17:55:23Z",
       "advisory_id": "GHSA-5chq-6c9c-j7pc",
       "source": "https://github.com/advisories/GHSA-5chq-6c9c-j7pc",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "@whatsappbot/baileys",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T17:52:42Z",
       "advisory_id": "GHSA-x9cr-x6xr-hvrp",
       "source": "https://github.com/advisories/GHSA-x9cr-x6xr-hvrp",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "reycode-baileys",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T17:49:31Z",
       "advisory_id": "GHSA-jpg7-8xc8-4j37",
       "source": "https://github.com/advisories/GHSA-jpg7-8xc8-4j37",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "@robihostingid/baileys",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T17:44:52Z",
       "advisory_id": "GHSA-h8jp-6348-c85r",
       "source": "https://github.com/advisories/GHSA-h8jp-6348-c85r",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "@rizzxdc/baileys",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T17:43:53Z",
       "advisory_id": "GHSA-xr53-m4f4-3446",
       "source": "https://github.com/advisories/GHSA-xr53-m4f4-3446",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "@rizzxdc/libsignal",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T17:43:53Z",
       "advisory_id": "GHSA-x47w-pcwp-j3ff",
       "source": "https://github.com/advisories/GHSA-x47w-pcwp-j3ff",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "@dyyxyzz/libsignal-dyysilence",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T17:18:44Z",
       "advisory_id": "GHSA-xrmq-fjjj-phvf",
       "source": "https://github.com/advisories/GHSA-xrmq-fjjj-phvf",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "@dyyxyzz/baileys-mod",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T17:18:44Z",
       "advisory_id": "GHSA-8hj4-pp6g-jrj2",
       "source": "https://github.com/advisories/GHSA-8hj4-pp6g-jrj2",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "@dyyxyzz/baileys",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T17:18:44Z",
       "advisory_id": "GHSA-w885-95cv-5gh4",
       "source": "https://github.com/advisories/GHSA-w885-95cv-5gh4",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "itm-dashboard",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T16:38:09Z",
       "advisory_id": "GHSA-fpgq-99rm-fpv2",
       "source": "https://github.com/advisories/GHSA-fpgq-99rm-fpv2",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "ecto-probe-x7q",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T16:24:03Z",
       "advisory_id": "GHSA-gr4g-6ppf-fw2j",
       "source": "https://github.com/advisories/GHSA-gr4g-6ppf-fw2j",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "liobc-ug-agfiag",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T16:21:22Z",
       "advisory_id": "GHSA-5wpq-gm9f-c4j5",
       "source": "https://github.com/advisories/GHSA-5wpq-gm9f-c4j5",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "liobc-ug-afayafuyig",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T16:19:00Z",
       "advisory_id": "GHSA-347q-j6h8-g3hw",
       "source": "https://github.com/advisories/GHSA-347q-j6h8-g3hw",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "libc-ubg-atag",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T16:17:01Z",
       "advisory_id": "GHSA-4mgc-wjxw-v5ph",
       "source": "https://github.com/advisories/GHSA-4mgc-wjxw-v5ph",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "libc-ubg-atafuificafaffaig",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T16:14:36Z",
       "advisory_id": "GHSA-fpq2-6p78-rcmg",
       "source": "https://github.com/advisories/GHSA-fpq2-6p78-rcmg",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "libc-ubg-atafuaig",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T16:10:01Z",
       "advisory_id": "GHSA-hv67-f55f-3332",
       "source": "https://github.com/advisories/GHSA-hv67-f55f-3332",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "liamwilson",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T16:03:49Z",
       "advisory_id": "GHSA-c6v2-r6gf-p6mw",
       "source": "https://github.com/advisories/GHSA-c6v2-r6gf-p6mw",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "liamthomas",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T15:54:30Z",
       "advisory_id": "GHSA-6h4f-44fc-hwxw",
       "source": "https://github.com/advisories/GHSA-6h4f-44fc-hwxw",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "liamharris",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T15:51:14Z",
       "advisory_id": "GHSA-35x7-6f5p-949f",
       "source": "https://github.com/advisories/GHSA-35x7-6f5p-949f",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "lexiokan",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T15:43:19Z",
       "advisory_id": "GHSA-9jw4-3q5g-h92r",
       "source": "https://github.com/advisories/GHSA-9jw4-3q5g-h92r",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "leticiacosta",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T15:41:23Z",
       "advisory_id": "GHSA-mv9v-w9vx-g3jg",
       "source": "https://github.com/advisories/GHSA-mv9v-w9vx-g3jg",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "native-hello-plugin",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T15:37:10Z",
       "advisory_id": "GHSA-5x2f-2vr8-542m",
       "source": "https://github.com/advisories/GHSA-5x2f-2vr8-542m",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "panrouter-admin",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T15:06:06Z",
       "advisory_id": "GHSA-rmfj-8v3r-h2fc",
       "source": "https://github.com/advisories/GHSA-rmfj-8v3r-h2fc",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "cantarelass",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T09:31:23Z",
       "advisory_id": "GHSA-2qfj-g66w-r5m5",
       "source": "https://github.com/advisories/GHSA-2qfj-g66w-r5m5",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "felicia-baileys-beta",
       "ecosystem": "npm",
       "label": "malicious",
+      "published_at": "2026-12-11T09:31:23Z",
       "advisory_id": "GHSA-7784-p2cw-jqp3",
       "source": "https://github.com/advisories/GHSA-7784-p2cw-jqp3",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
-    },
-    {
-      "name": "aemeat-baileys",
-      "ecosystem": "npm",
-      "label": "malicious",
-      "advisory_id": "GHSA-gp48-6qp4-pfv5",
-      "source": "https://github.com/advisories/GHSA-gp48-6qp4-pfv5",
-      "heuristics_score": 0,
-      "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "anthropic-utils",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-13T00:30:33Z",
       "advisory_id": "GHSA-qxxf-4692-6m35",
       "source": "https://github.com/advisories/GHSA-qxxf-4692-6m35",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "claude-utils",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-13T00:30:32Z",
       "advisory_id": "GHSA-rgcw-2wxx-4x2f",
       "source": "https://github.com/advisories/GHSA-rgcw-2wxx-4x2f",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "argus-fim",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-12T12:30:24Z",
       "advisory_id": "GHSA-j4mf-g8g4-5rjq",
       "source": "https://github.com/advisories/GHSA-j4mf-g8g4-5rjq",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "zotero-mcp-server",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-11T00:31:03Z",
       "advisory_id": "GHSA-997x-r2vh-w8r5",
       "source": "https://github.com/advisories/GHSA-997x-r2vh-w8r5",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "werty-kila",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-10T21:31:02Z",
       "advisory_id": "GHSA-49hc-gjxw-73wp",
       "source": "https://github.com/advisories/GHSA-49hc-gjxw-73wp",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "vilok-pilak",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-10T21:31:01Z",
       "advisory_id": "GHSA-qj3p-6557-vw5m",
       "source": "https://github.com/advisories/GHSA-qj3p-6557-vw5m",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "py-edge-telemetry",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-10T21:31:01Z",
       "advisory_id": "GHSA-wq4w-h4v3-w3rf",
       "source": "https://github.com/advisories/GHSA-wq4w-h4v3-w3rf",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "azio-perti",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-10T21:31:00Z",
       "advisory_id": "GHSA-5mwf-q68j-7q85",
       "source": "https://github.com/advisories/GHSA-5mwf-q68j-7q85",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "gs-quant-auth",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-10T21:30:59Z",
       "advisory_id": "GHSA-fwx8-2627-3q2r",
       "source": "https://github.com/advisories/GHSA-fwx8-2627-3q2r",
+      "in_osv_snapshot": false,
       "heuristics_score": 50,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
+      "osv_lookup_match": false,
+      "combined_score": 50,
+      "combined_predicted": "clean",
       "factors": [
-        "osv_malicious_advisory",
         "internal_naming_pattern"
       ]
     },
@@ -631,323 +646,325 @@
       "name": "greeting-color",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-10T15:31:53Z",
       "advisory_id": "GHSA-6xr9-6297-5ff4",
       "source": "https://github.com/advisories/GHSA-6xr9-6297-5ff4",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "opsbase-utils",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-10T00:31:10Z",
       "advisory_id": "GHSA-8476-r854-6j5w",
       "source": "https://github.com/advisories/GHSA-8476-r854-6j5w",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "weex-mcp",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-08T15:30:29Z",
       "advisory_id": "GHSA-j383-fgwf-vgh6",
       "source": "https://github.com/advisories/GHSA-j383-fgwf-vgh6",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "personals",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-08T15:30:29Z",
       "advisory_id": "GHSA-fhq2-prv7-gp94",
       "source": "https://github.com/advisories/GHSA-fhq2-prv7-gp94",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "py-dparsing",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-07T15:30:35Z",
       "advisory_id": "GHSA-58jx-qm3f-qr33",
       "source": "https://github.com/advisories/GHSA-58jx-qm3f-qr33",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "kitani-validator",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-06T21:30:23Z",
       "advisory_id": "GHSA-wv5g-mhwx-p58j",
       "source": "https://github.com/advisories/GHSA-wv5g-mhwx-p58j",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "pearlrunner",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-06T18:30:24Z",
       "advisory_id": "GHSA-7cmc-wmm3-9r24",
       "source": "https://github.com/advisories/GHSA-7cmc-wmm3-9r24",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "compress-template",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-05T21:31:09Z",
       "advisory_id": "GHSA-2436-x2w9-pr9j",
       "source": "https://github.com/advisories/GHSA-2436-x2w9-pr9j",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "py-parsedecode",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-05T12:30:22Z",
       "advisory_id": "GHSA-94c6-hg27-m6m3",
       "source": "https://github.com/advisories/GHSA-94c6-hg27-m6m3",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "apimpact-sync",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-05T03:30:22Z",
       "advisory_id": "GHSA-8ph4-r3wj-fhqp",
       "source": "https://github.com/advisories/GHSA-8ph4-r3wj-fhqp",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "tesec",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-05T00:32:02Z",
       "advisory_id": "GHSA-6f8m-mxh2-hq2c",
       "source": "https://github.com/advisories/GHSA-6f8m-mxh2-hq2c",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "colook",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-05T00:32:02Z",
       "advisory_id": "GHSA-m93r-hxmq-mrrc",
       "source": "https://github.com/advisories/GHSA-m93r-hxmq-mrrc",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "ramap",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-05T00:32:01Z",
       "advisory_id": "GHSA-vrx9-prcg-2jmf",
       "source": "https://github.com/advisories/GHSA-vrx9-prcg-2jmf",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "basic-crypt",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-05T00:32:01Z",
       "advisory_id": "GHSA-6433-wpvf-g5qv",
       "source": "https://github.com/advisories/GHSA-6433-wpvf-g5qv",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "apimpact",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-05T00:32:01Z",
       "advisory_id": "GHSA-pfv3-prq2-j9f3",
       "source": "https://github.com/advisories/GHSA-pfv3-prq2-j9f3",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "pyparserdecode",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-05T00:32:01Z",
       "advisory_id": "GHSA-j8rf-f5qp-p7mg",
       "source": "https://github.com/advisories/GHSA-j8rf-f5qp-p7mg",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "mailreader",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-04T21:31:06Z",
       "advisory_id": "GHSA-p2gv-9m7v-8m8m",
       "source": "https://github.com/advisories/GHSA-p2gv-9m7v-8m8m",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "confext",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-04T21:31:06Z",
       "advisory_id": "GHSA-2w76-98jj-hjwm",
       "source": "https://github.com/advisories/GHSA-2w76-98jj-hjwm",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "git-apple-llvm",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-04T18:32:06Z",
       "advisory_id": "GHSA-vmr4-g5fm-gj5q",
       "source": "https://github.com/advisories/GHSA-vmr4-g5fm-gj5q",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "saql4l",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-03T21:32:46Z",
       "advisory_id": "GHSA-qr7x-fq66-5325",
       "source": "https://github.com/advisories/GHSA-qr7x-fq66-5325",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
       "name": "modern-csv",
       "ecosystem": "pypi",
       "label": "malicious",
+      "published_at": "2026-12-03T18:33:46Z",
       "advisory_id": "GHSA-j2x8-r3mm-4mj4",
       "source": "https://github.com/advisories/GHSA-j2x8-r3mm-4mj4",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
-      "osv_lookup_match": true,
-      "combined_score": 100,
-      "combined_predicted": "malicious",
-      "factors": [
-        "osv_malicious_advisory"
-      ]
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
     },
     {
-      "name": "jennydb",
+      "name": "torchregularizer",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -956,11 +973,13 @@
       "factors": []
     },
     {
-      "name": "tigrbl-codec-cbor",
+      "name": "muqlang",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -969,11 +988,13 @@
       "factors": []
     },
     {
-      "name": "discovery-net",
+      "name": "podolay-layout",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -982,11 +1003,13 @@
       "factors": []
     },
     {
-      "name": "mirvum-xai-metrics",
+      "name": "phoon",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -995,11 +1018,13 @@
       "factors": []
     },
     {
-      "name": "muqaddim",
+      "name": "pyrmathinterp",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1008,11 +1033,13 @@
       "factors": []
     },
     {
-      "name": "openverb-desktop-windows",
+      "name": "pyrmathfluidtwophase",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1021,11 +1048,13 @@
       "factors": []
     },
     {
-      "name": "useshirley-guardian",
+      "name": "lica-geo",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1034,11 +1063,13 @@
       "factors": []
     },
     {
-      "name": "fin-guardrail",
+      "name": "twitchio-theme",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1047,11 +1078,13 @@
       "factors": []
     },
     {
-      "name": "torq-robotics-lerobot",
+      "name": "zhiyienv",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1060,11 +1093,13 @@
       "factors": []
     },
     {
-      "name": "torq-robotics-demo",
+      "name": "zhiyilink",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1073,11 +1108,13 @@
       "factors": []
     },
     {
-      "name": "deskaccept",
+      "name": "ugot-simulator",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1086,11 +1123,13 @@
       "factors": []
     },
     {
-      "name": "torq-robotics-contract",
+      "name": "jot-stt-jotdeep",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1099,11 +1138,13 @@
       "factors": []
     },
     {
-      "name": "torq-robotics",
+      "name": "jot-stt",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1112,11 +1153,13 @@
       "factors": []
     },
     {
-      "name": "chitti-telegram-mcp",
+      "name": "devs-you-mcp",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1125,11 +1168,13 @@
       "factors": []
     },
     {
-      "name": "elektro-mechanisms",
+      "name": "pyrmathcubiceos",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1138,11 +1183,13 @@
       "factors": []
     },
     {
-      "name": "particert",
+      "name": "pyrmathfluidparticles",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1151,11 +1198,13 @@
       "factors": []
     },
     {
-      "name": "github-admin-actions",
+      "name": "reg-my-ip-server",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1164,11 +1213,13 @@
       "factors": []
     },
     {
-      "name": "gestion-banco-aguagallo",
+      "name": "xipdrive-sdk",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1177,11 +1228,13 @@
       "factors": []
     },
     {
-      "name": "vmware-network-insight",
+      "name": "rtl8814au",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1190,37 +1243,13 @@
       "factors": []
     },
     {
-      "name": "minigrid-rs",
+      "name": "sythonlab-file-generation",
       "ecosystem": "pypi",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://pypi.org/rss/packages.xml",
-      "heuristics_score": 0,
-      "heuristics_predicted": "clean",
-      "osv_lookup_match": false,
-      "combined_score": 0,
-      "combined_predicted": "clean",
-      "factors": []
-    },
-    {
-      "name": "textextensions",
-      "ecosystem": "npm",
-      "label": "clean",
-      "advisory_id": null,
-      "source": "https://registry.npmjs.org/textextensions",
-      "heuristics_score": 0,
-      "heuristics_predicted": "clean",
-      "osv_lookup_match": false,
-      "combined_score": 0,
-      "combined_predicted": "clean",
-      "factors": []
-    },
-    {
-      "name": "mixpart",
-      "ecosystem": "npm",
-      "label": "clean",
-      "advisory_id": null,
-      "source": "https://registry.npmjs.org/mixpart",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1232,8 +1261,40 @@
       "name": "detective-typescript",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/detective-typescript",
+      "in_osv_snapshot": false,
+      "heuristics_score": 0,
+      "heuristics_predicted": "clean",
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
+    },
+    {
+      "name": "textextensions",
+      "ecosystem": "npm",
+      "label": "clean",
+      "published_at": null,
+      "advisory_id": null,
+      "source": "https://registry.npmjs.org/textextensions",
+      "in_osv_snapshot": false,
+      "heuristics_score": 0,
+      "heuristics_predicted": "clean",
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
+    },
+    {
+      "name": "mixpart",
+      "ecosystem": "npm",
+      "label": "clean",
+      "published_at": null,
+      "advisory_id": null,
+      "source": "https://registry.npmjs.org/mixpart",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1245,8 +1306,10 @@
       "name": "three-stdlib",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/three-stdlib",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1258,8 +1321,10 @@
       "name": "vite-plugin-checker",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/vite-plugin-checker",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1271,21 +1336,10 @@
       "name": "tiny-lru",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/tiny-lru",
-      "heuristics_score": 0,
-      "heuristics_predicted": "clean",
-      "osv_lookup_match": false,
-      "combined_score": 0,
-      "combined_predicted": "clean",
-      "factors": []
-    },
-    {
-      "name": "@apollo/utils.keyvaluecache",
-      "ecosystem": "npm",
-      "label": "clean",
-      "advisory_id": null,
-      "source": "https://registry.npmjs.org/@apollo/utils.keyvaluecache",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1297,34 +1351,10 @@
       "name": "@better-auth/oauth-provider",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/@better-auth/oauth-provider",
-      "heuristics_score": 0,
-      "heuristics_predicted": "clean",
-      "osv_lookup_match": false,
-      "combined_score": 0,
-      "combined_predicted": "clean",
-      "factors": []
-    },
-    {
-      "name": "editions",
-      "ecosystem": "npm",
-      "label": "clean",
-      "advisory_id": null,
-      "source": "https://registry.npmjs.org/editions",
-      "heuristics_score": 0,
-      "heuristics_predicted": "clean",
-      "osv_lookup_match": false,
-      "combined_score": 0,
-      "combined_predicted": "clean",
-      "factors": []
-    },
-    {
-      "name": "drizzle-zod",
-      "ecosystem": "npm",
-      "label": "clean",
-      "advisory_id": null,
-      "source": "https://registry.npmjs.org/drizzle-zod",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1336,8 +1366,10 @@
       "name": "istextorbinary",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/istextorbinary",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1349,8 +1381,55 @@
       "name": "@apollo/protobufjs",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/@apollo/protobufjs",
+      "in_osv_snapshot": false,
+      "heuristics_score": 0,
+      "heuristics_predicted": "clean",
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
+    },
+    {
+      "name": "drizzle-zod",
+      "ecosystem": "npm",
+      "label": "clean",
+      "published_at": null,
+      "advisory_id": null,
+      "source": "https://registry.npmjs.org/drizzle-zod",
+      "in_osv_snapshot": false,
+      "heuristics_score": 0,
+      "heuristics_predicted": "clean",
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
+    },
+    {
+      "name": "editions",
+      "ecosystem": "npm",
+      "label": "clean",
+      "published_at": null,
+      "advisory_id": null,
+      "source": "https://registry.npmjs.org/editions",
+      "in_osv_snapshot": false,
+      "heuristics_score": 0,
+      "heuristics_predicted": "clean",
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
+    },
+    {
+      "name": "@apollo/utils.keyvaluecache",
+      "ecosystem": "npm",
+      "label": "clean",
+      "published_at": null,
+      "advisory_id": null,
+      "source": "https://registry.npmjs.org/@apollo/utils.keyvaluecache",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1362,8 +1441,10 @@
       "name": "@oxc-parser/binding-darwin-arm64",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/@oxc-parser/binding-darwin-arm64",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1375,8 +1456,10 @@
       "name": "@apollo/utils.sortast",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/@apollo/utils.sortast",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1388,21 +1471,10 @@
       "name": "@mastra/core",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/@mastra/core",
-      "heuristics_score": 0,
-      "heuristics_predicted": "clean",
-      "osv_lookup_match": false,
-      "combined_score": 0,
-      "combined_predicted": "clean",
-      "factors": []
-    },
-    {
-      "name": "@apollo/utils.logger",
-      "ecosystem": "npm",
-      "label": "clean",
-      "advisory_id": null,
-      "source": "https://registry.npmjs.org/@apollo/utils.logger",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1414,21 +1486,10 @@
       "name": "embla-carousel-autoplay",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/embla-carousel-autoplay",
-      "heuristics_score": 0,
-      "heuristics_predicted": "clean",
-      "osv_lookup_match": false,
-      "combined_score": 0,
-      "combined_predicted": "clean",
-      "factors": []
-    },
-    {
-      "name": "@langchain/protocol",
-      "ecosystem": "npm",
-      "label": "clean",
-      "advisory_id": null,
-      "source": "https://registry.npmjs.org/@langchain/protocol",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1440,8 +1501,10 @@
       "name": "vite-plugin-dts",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/vite-plugin-dts",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,
@@ -1453,8 +1516,40 @@
       "name": "@effect/platform-node",
       "ecosystem": "npm",
       "label": "clean",
+      "published_at": null,
       "advisory_id": null,
       "source": "https://registry.npmjs.org/@effect/platform-node",
+      "in_osv_snapshot": false,
+      "heuristics_score": 0,
+      "heuristics_predicted": "clean",
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
+    },
+    {
+      "name": "@trivago/prettier-plugin-sort-imports",
+      "ecosystem": "npm",
+      "label": "clean",
+      "published_at": null,
+      "advisory_id": null,
+      "source": "https://registry.npmjs.org/@trivago/prettier-plugin-sort-imports",
+      "in_osv_snapshot": false,
+      "heuristics_score": 0,
+      "heuristics_predicted": "clean",
+      "osv_lookup_match": false,
+      "combined_score": 0,
+      "combined_predicted": "clean",
+      "factors": []
+    },
+    {
+      "name": "@cantoo/pdf-lib",
+      "ecosystem": "npm",
+      "label": "clean",
+      "published_at": null,
+      "advisory_id": null,
+      "source": "https://registry.npmjs.org/@cantoo/pdf-lib",
+      "in_osv_snapshot": false,
       "heuristics_score": 0,
       "heuristics_predicted": "clean",
       "osv_lookup_match": false,

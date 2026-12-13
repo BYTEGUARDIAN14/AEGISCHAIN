@@ -806,3 +806,86 @@ func TestFailClosedPrecedencePURLAndTrustPolicy(t *testing.T) {
 	assert.Equal(t, "attestation_unparseable", rulesC[0].ID)
 }
 
+func TestCacheKeyRepoCollisionPrevention(t *testing.T) {
+	// Regression test: an allow verdict cached for repoA@sha256:X in namespace "prod"
+	// MUST NOT satisfy admission for an unverified/unsigned repoB@sha256:X sharing the same digest.
+	regHandler := registry.New(registry.Logger(log.New(io.Discard, "", 0)))
+	regListener, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer regListener.Close()
+
+	regServer := &http.Server{
+		Handler:           regHandler,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+	go func() { _ = regServer.Serve(regListener) }()
+
+	srv := setupTestAdmissionServer(t)
+	mux := http.NewServeMux()
+	srv.RegisterRoutes(mux)
+
+	regAddr := regListener.Addr().String()
+	repoA := fmt.Sprintf("%s/trusted-app", regAddr)
+	repoB := fmt.Sprintf("%s/evil-app", regAddr)
+
+	// Push an identical image layer blob to repoB (so repoB resolves to a valid digest without any .sig)
+	img, err := random.Image(512, 1)
+	require.NoError(t, err)
+	sharedDigestHash, err := img.Digest()
+	require.NoError(t, err)
+	sharedDigest := sharedDigestHash.String()
+
+	refB, err := name.ParseReference(repoB+"@"+sharedDigest, name.Insecure)
+	require.NoError(t, err)
+	require.NoError(t, remote.Write(refB, img))
+
+	refA, err := name.ParseReference(repoA+"@"+sharedDigest, name.Insecure)
+	require.NoError(t, err)
+	require.NoError(t, remote.Write(refA, img))
+
+	// Populate evaluationCache ONLY for repoA + sharedDigest in namespace "prod"
+	cacheKeyA := fmt.Sprintf("%s:%s:%s:%s:%s", "prod", repoA, sharedDigest, srv.policyVersion, srv.trustedKeyFingerprint)
+	srv.cacheEvaluation(cacheKeyA, "allow", 100, []ledger.RuleResult{
+		{ID: "signature_required", Result: "pass", Reason: "Verified for trusted-app"},
+	}, nil)
+
+	sendValidate := func(uid, imgRef string) AdmissionReview {
+		podJSON := fmt.Sprintf(`{
+			"metadata": {"name": "cache-collision-pod", "namespace": "prod"},
+			"spec": {"containers": [{"name": "app", "image": %q}]}
+		}`, imgRef)
+		reviewReq := AdmissionReview{
+			APIVersion: "admission.k8s.io/v1",
+			Kind:       "AdmissionReview",
+			Request: &AdmissionRequest{
+				UID:       uid,
+				Namespace: "prod",
+				Kind:      GroupVersionKind{Kind: "Pod"},
+				Object:    json.RawMessage(podJSON),
+			},
+		}
+		body, _ := json.Marshal(reviewReq)
+		req := httptest.NewRequest(http.MethodPost, "/validate", bytes.NewReader(body))
+		rr := httptest.NewRecorder()
+		mux.ServeHTTP(rr, req)
+		require.Equal(t, http.StatusOK, rr.Code)
+
+		var resp AdmissionReview
+		require.NoError(t, json.Unmarshal(rr.Body.Bytes(), &resp))
+		return resp
+	}
+
+	// 1. repoA@sharedDigest hits its own repo-scoped cache key and is ALLOWED
+	respA := sendValidate("uid-repo-a", repoA+"@"+sharedDigest)
+	assert.True(t, respA.Response.Allowed, "expected cached trusted-app@digest to be admitted")
+
+	// 2. repoB@sharedDigest shares the exact same namespace, digest, policyVersion, and keyFingerprint,
+	//    but has a different repository name. It MUST miss repoA's cache entry and be DENIED as unsigned.
+	respB := sendValidate("uid-repo-b", repoB+"@"+sharedDigest)
+	assert.False(t, respB.Response.Allowed, "repoB sharing repoA's digest MUST NOT reuse repoA's cached allow verdict")
+	require.NotNil(t, respB.Response.Status)
+	assert.Equal(t, int32(403), respB.Response.Status.Code)
+	assert.Contains(t, respB.Response.Status.Message, "signature_required")
+}
+
+
