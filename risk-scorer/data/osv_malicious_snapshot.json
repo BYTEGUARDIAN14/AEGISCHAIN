@@ -1,1607 +1,1811 @@
 {
-  "snapshot_timestamp": "2026-12-13T06:43:31Z",
-  "source": "https://api.osv.dev/v1/querybatch + https://api.github.com/advisories?type=malware",
+  "snapshot_timestamp": "2026-12-13T08:25:43Z",
+  "snapshot_cutoff_by_ecosystem": {
+    "npm": "2026-12-08T20:53:38Z",
+    "pypi": "2026-11-20T00:31:21Z"
+  },
+  "source": "https://api.osv.dev/v1/querybatch + https://api.github.com/advisories?type=malware (historical pages)",
   "entry_count": 200,
   "malicious_packages": [
-    {
-      "name": "@piezas/mock-win32-x64",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21799",
-      "ghsa_id": "GHSA-4vhx-6c2m-55hv",
-      "reason": "Malware in @piezas/mock-win32-x64",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21799"
-    },
-    {
-      "name": "@yoonseoklee/lac",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21796",
-      "ghsa_id": "GHSA-xvpp-4q24-p64r",
-      "reason": "Malware in @yoonseoklee/lac",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21796"
-    },
-    {
-      "name": "@zebbern/hacktricks-mcp",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21794",
-      "ghsa_id": "GHSA-pwmf-wpm2-3jgm",
-      "reason": "Malware in @zebbern/hacktricks-mcp",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21794"
-    },
-    {
-      "name": "ing-feat-itsme-oidc-authentication",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-5780",
-      "ghsa_id": "GHSA-43wm-q9mp-xc73",
-      "reason": "Malware in ing-feat-itsme-oidc-authentication",
-      "source": "https://osv.dev/vulnerability/MAL-2026-5780"
-    },
-    {
-      "name": "thinuzbaileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-20816",
-      "ghsa_id": "GHSA-5chq-6c9c-j7pc",
-      "reason": "Malware in thinuzbaileys",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20816"
-    },
-    {
-      "name": "@whatsappbot/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-20812",
-      "ghsa_id": "GHSA-x9cr-x6xr-hvrp",
-      "reason": "Malware in @whatsappbot/baileys",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20812"
-    },
-    {
-      "name": "reycode-baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-20815",
-      "ghsa_id": "GHSA-jpg7-8xc8-4j37",
-      "reason": "Malware in reycode-baileys",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20815"
-    },
-    {
-      "name": "@robihostingid/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-20811",
-      "ghsa_id": "GHSA-h8jp-6348-c85r",
-      "reason": "Malware in @robihostingid/baileys",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20811"
-    },
-    {
-      "name": "@rizzxdc/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-20810",
-      "ghsa_id": "GHSA-xr53-m4f4-3446",
-      "reason": "Malware in @rizzxdc/baileys",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20810"
-    },
-    {
-      "name": "@rizzxdc/libsignal",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21783",
-      "ghsa_id": "GHSA-x47w-pcwp-j3ff",
-      "reason": "Malware in @rizzxdc/libsignal",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21783"
-    },
-    {
-      "name": "@dyyxyzz/libsignal-dyysilence",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21780",
-      "ghsa_id": "GHSA-xrmq-fjjj-phvf",
-      "reason": "Malware in @dyyxyzz/libsignal-dyysilence",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21780"
-    },
-    {
-      "name": "@dyyxyzz/baileys-mod",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-20805",
-      "ghsa_id": "GHSA-8hj4-pp6g-jrj2",
-      "reason": "Malware in @dyyxyzz/baileys-mod",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20805"
-    },
-    {
-      "name": "@dyyxyzz/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-20804",
-      "ghsa_id": "GHSA-w885-95cv-5gh4",
-      "reason": "Malware in @dyyxyzz/baileys",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20804"
-    },
-    {
-      "name": "itm-dashboard",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21782",
-      "ghsa_id": "GHSA-fpgq-99rm-fpv2",
-      "reason": "Malware in itm-dashboard",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21782"
-    },
-    {
-      "name": "ecto-probe-x7q",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21781",
-      "ghsa_id": "GHSA-gr4g-6ppf-fw2j",
-      "reason": "Malware in ecto-probe-x7q",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21781"
-    },
-    {
-      "name": "liobc-ug-agfiag",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-183352",
-      "ghsa_id": "GHSA-5wpq-gm9f-c4j5",
-      "reason": "Malware in liobc-ug-agfiag",
-      "source": "https://osv.dev/vulnerability/MAL-2025-183352"
-    },
-    {
-      "name": "liobc-ug-afayafuyig",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-183346",
-      "ghsa_id": "GHSA-347q-j6h8-g3hw",
-      "reason": "Malware in liobc-ug-afayafuyig",
-      "source": "https://osv.dev/vulnerability/MAL-2025-183346"
-    },
-    {
-      "name": "libc-ubg-atag",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-183318",
-      "ghsa_id": "GHSA-4mgc-wjxw-v5ph",
-      "reason": "Malware in libc-ubg-atag",
-      "source": "https://osv.dev/vulnerability/MAL-2025-183318"
-    },
-    {
-      "name": "libc-ubg-atafuificafaffaig",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-183316",
-      "ghsa_id": "GHSA-fpq2-6p78-rcmg",
-      "reason": "Malware in libc-ubg-atafuificafaffaig",
-      "source": "https://osv.dev/vulnerability/MAL-2025-183316"
-    },
-    {
-      "name": "libc-ubg-atafuaig",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-183310",
-      "ghsa_id": "GHSA-hv67-f55f-3332",
-      "reason": "Malware in libc-ubg-atafuaig",
-      "source": "https://osv.dev/vulnerability/MAL-2025-183310"
-    },
-    {
-      "name": "liamwilson",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-171504",
-      "ghsa_id": "GHSA-c6v2-r6gf-p6mw",
-      "reason": "Malware in liamwilson",
-      "source": "https://osv.dev/vulnerability/MAL-2025-171504"
-    },
-    {
-      "name": "liamthomas",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-171503",
-      "ghsa_id": "GHSA-6h4f-44fc-hwxw",
-      "reason": "Malware in liamthomas",
-      "source": "https://osv.dev/vulnerability/MAL-2025-171503"
-    },
-    {
-      "name": "liamharris",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-171499",
-      "ghsa_id": "GHSA-35x7-6f5p-949f",
-      "reason": "Malware in liamharris",
-      "source": "https://osv.dev/vulnerability/MAL-2025-171499"
-    },
-    {
-      "name": "lexiokan",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-171495",
-      "ghsa_id": "GHSA-9jw4-3q5g-h92r",
-      "reason": "Malware in lexiokan",
-      "source": "https://osv.dev/vulnerability/MAL-2025-171495"
-    },
-    {
-      "name": "leticiacosta",
-      "ecosystem": "npm",
-      "advisory": "MAL-2025-171494",
-      "ghsa_id": "GHSA-mv9v-w9vx-g3jg",
-      "reason": "Malware in leticiacosta",
-      "source": "https://osv.dev/vulnerability/MAL-2025-171494"
-    },
-    {
-      "name": "native-hello-plugin",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-13350",
-      "ghsa_id": "GHSA-5x2f-2vr8-542m",
-      "reason": "Malware in native-hello-plugin",
-      "source": "https://osv.dev/vulnerability/MAL-2026-13350"
-    },
-    {
-      "name": "panrouter-admin",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-6134",
-      "ghsa_id": "GHSA-rmfj-8v3r-h2fc",
-      "reason": "Malware in panrouter-admin",
-      "source": "https://osv.dev/vulnerability/MAL-2026-6134"
-    },
-    {
-      "name": "cantarelass",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21778",
-      "ghsa_id": "GHSA-2qfj-g66w-r5m5",
-      "reason": "Malicious code in cantarelass (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21778"
-    },
-    {
-      "name": "felicia-baileys-beta",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21779",
-      "ghsa_id": "GHSA-7784-p2cw-jqp3",
-      "reason": "Malicious code in felicia-baileys-beta (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21779"
-    },
-    {
-      "name": "aemeat-baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21777",
-      "ghsa_id": "GHSA-gp48-6qp4-pfv5",
-      "reason": "Malicious code in aemeat-baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21777"
-    },
-    {
-      "name": "@whatsva/baileys-interactive-message",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21776",
-      "ghsa_id": "GHSA-mj6r-j38g-cfcf",
-      "reason": "Malicious code in @whatsva/baileys-interactive-message (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21776"
-    },
-    {
-      "name": "@lexzytechasia/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21775",
-      "ghsa_id": "GHSA-v6xh-hfg2-29xw",
-      "reason": "Malicious code in @lexzytechasia/baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21775"
-    },
-    {
-      "name": "@asukaaaa/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21773",
-      "ghsa_id": "GHSA-wr3x-f5p9-cxc6",
-      "reason": "Malicious code in @asukaaaa/baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21773"
-    },
-    {
-      "name": "@lendkxa/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21774",
-      "ghsa_id": "GHSA-55vj-ffwp-m8j5",
-      "reason": "Malicious code in @lendkxa/baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21774"
-    },
-    {
-      "name": "skillguard-scan",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21772",
-      "ghsa_id": "GHSA-2xc7-2gwg-3vc8",
-      "reason": "Malware in skillguard-scan",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21772"
-    },
-    {
-      "name": "nullsub",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21760",
-      "ghsa_id": "GHSA-pq43-rv2f-79c9",
-      "reason": "Malicious code in nullsub (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21760"
-    },
-    {
-      "name": "rootrename",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21763",
-      "ghsa_id": "GHSA-xq64-q29v-9vw6",
-      "reason": "Malicious code in rootrename (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21763"
-    },
-    {
-      "name": "databse-json",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21756",
-      "ghsa_id": "GHSA-qrw2-2whh-4xf8",
-      "reason": "Malicious code in databse-json (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21756"
-    },
-    {
-      "name": "passport-platform",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21761",
-      "ghsa_id": "GHSA-2q6w-54xq-wxpj",
-      "reason": "Malicious code in passport-platform (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21761"
-    },
-    {
-      "name": "research-service-setup",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21762",
-      "ghsa_id": "GHSA-w26x-3f3q-9p6g",
-      "reason": "Malicious code in research-service-setup (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21762"
-    },
-    {
-      "name": "@rootenterprise/rootrename",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21757",
-      "ghsa_id": "GHSA-h5xx-9x5v-w3mw",
-      "reason": "Malicious code in @rootenterprise/rootrename (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21757"
-    },
-    {
-      "name": "calculatorscool346",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21759",
-      "ghsa_id": "GHSA-4gj5-63qp-ffpq",
-      "reason": "Malicious code in calculatorscool346 (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21759"
-    },
-    {
-      "name": "@rootenterprise/rootrework",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21758",
-      "ghsa_id": "GHSA-8fqv-w9fx-5257",
-      "reason": "Malicious code in @rootenterprise/rootrework (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21758"
-    },
-    {
-      "name": "create-zero101",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21764",
-      "ghsa_id": "GHSA-xp2c-24hx-cchf",
-      "reason": "Malware in create-zero101",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21764"
-    },
-    {
-      "name": "zero101",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21765",
-      "ghsa_id": "GHSA-2gfg-93j9-fm6c",
-      "reason": "Malware in zero101",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21765"
-    },
-    {
-      "name": "polyfill-babel-plugin-corejs2",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21752",
-      "ghsa_id": "GHSA-95gq-9p5r-h2g9",
-      "reason": "Malicious code in polyfill-babel-plugin-corejs2 (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21752"
-    },
-    {
-      "name": "ai-persona-sdk",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21751",
-      "ghsa_id": "GHSA-v6jj-c9vj-pmvg",
-      "reason": "Malicious code in ai-persona-sdk (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21751"
-    },
-    {
-      "name": "@highflame/overwatch-linux-x64",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21753",
-      "ghsa_id": "GHSA-r366-6p3p-3qhw",
-      "reason": "Malware in @highflame/overwatch-linux-x64",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21753"
-    },
-    {
-      "name": "tvhome-lite",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21755",
-      "ghsa_id": "GHSA-hv55-gg9m-gw79",
-      "reason": "Malware in tvhome-lite",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21755"
-    },
-    {
-      "name": "tvdeck-lite",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21754",
-      "ghsa_id": "GHSA-3jr2-jwwj-jm6r",
-      "reason": "Malware in tvdeck-lite",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21754"
-    },
-    {
-      "name": "@motionvanta/motionvanta-framezorix-motion",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21749",
-      "ghsa_id": "GHSA-w6wj-r8x3-qx3x",
-      "reason": "Malware in @motionvanta/motionvanta-framezorix-motion",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21749"
-    },
-    {
-      "name": "b4n1-audit",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21748",
-      "ghsa_id": "GHSA-84xf-82x2-m8g6",
-      "reason": "Malware in b4n1-audit",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21748"
-    },
-    {
-      "name": "quiet-lantern-e9db",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21746",
-      "ghsa_id": "GHSA-gqmx-c5rf-66gc",
-      "reason": "Malicious code in quiet-lantern-e9db (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21746"
-    },
-    {
-      "name": "quiet-lantern-741e",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21744",
-      "ghsa_id": "GHSA-8mrp-r43m-c48h",
-      "reason": "Malicious code in quiet-lantern-741e (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21744"
-    },
-    {
-      "name": "quiet-lantern-b4f6",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21745",
-      "ghsa_id": "GHSA-7fmw-hpv6-37hh",
-      "reason": "Malicious code in quiet-lantern-b4f6 (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21745"
-    },
-    {
-      "name": "lane-m2-snackager-probe",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21743",
-      "ghsa_id": "GHSA-f7g6-gpcx-8r4v",
-      "reason": "Malicious code in lane-m2-snackager-probe (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21743"
-    },
-    {
-      "name": "lane-m-snackager-probe",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21741",
-      "ghsa_id": "GHSA-38p8-6x8h-6hvw",
-      "reason": "Malicious code in lane-m-snackager-probe (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21741"
-    },
-    {
-      "name": "lane-m-snackager-clean",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21739",
-      "ghsa_id": "GHSA-8jvw-c8q3-jrrh",
-      "reason": "Malicious code in lane-m-snackager-clean (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21739"
-    },
-    {
-      "name": "lane-m2-probe-late",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21742",
-      "ghsa_id": "GHSA-f2hx-x247-8rhj",
-      "reason": "Malicious code in lane-m2-probe-late (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21742"
-    },
-    {
-      "name": "@marwan58/oly-cli",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21747",
-      "ghsa_id": "GHSA-3h53-pf93-x8f7",
-      "reason": "Malicious code in @marwan58/oly-cli (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21747"
-    },
-    {
-      "name": "lane-m-snackager-clean2",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21740",
-      "ghsa_id": "GHSA-x6xj-wc77-jg2w",
-      "reason": "Malicious code in lane-m-snackager-clean2 (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21740"
-    },
-    {
-      "name": "@qamarlynx/agent-skill-scanner",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21738",
-      "ghsa_id": "GHSA-5vr5-g5c4-fjhx",
-      "reason": "Malware in @qamarlynx/agent-skill-scanner",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21738"
-    },
-    {
-      "name": "@crewx/doc",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21735",
-      "ghsa_id": "GHSA-vgm6-55gw-5g7r",
-      "reason": "Malware in @crewx/doc",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21735"
-    },
-    {
-      "name": "poi-plugin-onekey-assistant",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21736",
-      "ghsa_id": "GHSA-ccc3-mq3g-62gf",
-      "reason": "Malware in poi-plugin-onekey-assistant",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21736"
-    },
-    {
-      "name": "@scanx-sec/rules",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21734",
-      "ghsa_id": "GHSA-g57c-wphx-39x4",
-      "reason": "Malware in @scanx-sec/rules",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21734"
-    },
-    {
-      "name": "regex-linter",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21732",
-      "ghsa_id": "GHSA-76jv-799x-v5gg",
-      "reason": "Malicious code in regex-linter (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21732"
-    },
-    {
-      "name": "dsh-completion-traffic-light",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21733",
-      "ghsa_id": "GHSA-8pwc-hr97-cxc4",
-      "reason": "Malware in dsh-completion-traffic-light",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21733"
-    },
-    {
-      "name": "@ntzckofficial/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21612",
-      "ghsa_id": "GHSA-v3xg-q84j-9543",
-      "reason": "Malicious code in @ntzckofficial/baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21612"
-    },
-    {
-      "name": "@roxylabss/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21613",
-      "ghsa_id": "GHSA-qm8m-8jg7-mmr2",
-      "reason": "Malicious code in @roxylabss/baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21613"
-    },
-    {
-      "name": "@udmodz0/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21620",
-      "ghsa_id": "GHSA-qhc6-39xh-7mg5",
-      "reason": "Malicious code in @udmodz0/baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21620"
-    },
-    {
-      "name": "@rydaimut/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21615",
-      "ghsa_id": "GHSA-h44p-f4ch-37hc",
-      "reason": "Malicious code in @rydaimut/baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21615"
-    },
-    {
-      "name": "jexkcode-baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21614",
-      "ghsa_id": "GHSA-mpgr-w8gv-2362",
-      "reason": "Malicious code in jexkcode-baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21614"
-    },
-    {
-      "name": "node-crypto-validater",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21619",
-      "ghsa_id": "GHSA-jgph-mf5q-vvr7",
-      "reason": "Malicious code in node-crypto-validater (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21619"
-    },
-    {
-      "name": "connect-express-redis",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21623",
-      "ghsa_id": "GHSA-5h6v-gcf6-2h8g",
-      "reason": "Malicious code in connect-express-redis (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21623"
-    },
-    {
-      "name": "grammy-guards",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21618",
-      "ghsa_id": "GHSA-7cfg-gfw5-c6jx",
-      "reason": "Malicious code in grammy-guards (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21618"
-    },
-    {
-      "name": "@gwnshop/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21622",
-      "ghsa_id": "GHSA-72xr-rhp8-2r2m",
-      "reason": "Malicious code in @gwnshop/baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21622"
-    },
-    {
-      "name": "@depaynika/baileys",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21621",
-      "ghsa_id": "GHSA-grfw-w2mx-87rc",
-      "reason": "Malicious code in @depaynika/baileys (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21621"
-    },
-    {
-      "name": "crypter-validater",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21617",
-      "ghsa_id": "GHSA-9p96-6mwv-jc6q",
-      "reason": "Malicious code in crypter-validater (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21617"
-    },
-    {
-      "name": "gadgethumans-mcp",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21624",
-      "ghsa_id": "GHSA-pmrm-7769-wf49",
-      "reason": "Malicious code in gadgethumans-mcp (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21624"
-    },
-    {
-      "name": "crypt-validater",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21616",
-      "ghsa_id": "GHSA-28c3-rvr6-6qrr",
-      "reason": "Malicious code in crypt-validater (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21616"
-    },
-    {
-      "name": "condemnedforce-bayiles",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21603",
-      "ghsa_id": "GHSA-27vr-xjr5-frrx",
-      "reason": "Malicious code in condemnedforce-bayiles (npm)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21603"
-    },
-    {
-      "name": "@x_bow/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21730",
-      "ghsa_id": "GHSA-gpq7-jh9p-9crv",
-      "reason": "Malware in @x_bow/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21730"
-    },
-    {
-      "name": "@x-bow/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21729",
-      "ghsa_id": "GHSA-h57v-4qxm-w3p2",
-      "reason": "Malware in @x-bow/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21729"
-    },
-    {
-      "name": "@worldlabs/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21728",
-      "ghsa_id": "GHSA-x4w9-2grq-hwrw",
-      "reason": "Malware in @worldlabs/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21728"
-    },
-    {
-      "name": "@world_labs/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21727",
-      "ghsa_id": "GHSA-qrv8-fjww-962j",
-      "reason": "Malware in @world_labs/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21727"
-    },
-    {
-      "name": "@xbow/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21731",
-      "ghsa_id": "GHSA-59w2-f3jp-4g9f",
-      "reason": "Malware in @xbow/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21731"
-    },
-    {
-      "name": "@world-labs/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21726",
-      "ghsa_id": "GHSA-97gh-5rp6-78p7",
-      "reason": "Malware in @world-labs/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21726"
-    },
-    {
-      "name": "@vivodyne/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21725",
-      "ghsa_id": "GHSA-78rg-wq29-2chq",
-      "reason": "Malware in @vivodyne/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21725"
-    },
-    {
-      "name": "@stats-ig/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21722",
-      "ghsa_id": "GHSA-fqcv-7qr6-xp82",
-      "reason": "Malware in @stats-ig/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21722"
-    },
-    {
-      "name": "@stamus/common_css",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21721",
-      "ghsa_id": "GHSA-95vm-8cq7-6hpw",
-      "reason": "Malware in @stamus/common_css",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21721"
-    },
-    {
-      "name": "@stamus/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21720",
-      "ghsa_id": "GHSA-c6v6-rwwv-w5fx",
-      "reason": "Malware in @stamus/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21720"
-    },
-    {
-      "name": "@sprinter_health/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21718",
-      "ghsa_id": "GHSA-p537-p87h-f4h9",
-      "reason": "Malware in @sprinter_health/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21718"
-    },
-    {
-      "name": "@stats_ig/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21723",
-      "ghsa_id": "GHSA-fmpm-2hx5-mmc9",
-      "reason": "Malware in @stats_ig/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21723"
-    },
-    {
-      "name": "@slingshot_ai/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21715",
-      "ghsa_id": "GHSA-7w57-qgc5-fp4m",
-      "reason": "Malware in @slingshot_ai/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21715"
-    },
-    {
-      "name": "@slingshot-ai/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21714",
-      "ghsa_id": "GHSA-8q57-xjxg-f34v",
-      "reason": "Malware in @slingshot-ai/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21714"
-    },
-    {
-      "name": "@slingshotai/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21716",
-      "ghsa_id": "GHSA-877v-vrf5-5rgv",
-      "reason": "Malware in @slingshotai/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21716"
-    },
-    {
-      "name": "@sprinterhealth/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21719",
-      "ghsa_id": "GHSA-cgv2-hj32-2mh3",
-      "reason": "Malware in @sprinterhealth/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21719"
-    },
-    {
-      "name": "@tmtickets/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21724",
-      "ghsa_id": "GHSA-m7h2-m77w-q9r8",
-      "reason": "Malware in @tmtickets/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21724"
-    },
-    {
-      "name": "@sprinter-health/common",
-      "ecosystem": "npm",
-      "advisory": "MAL-2026-21717",
-      "ghsa_id": "GHSA-x638-2qhv-cpq8",
-      "reason": "Malware in @sprinter-health/common",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21717"
-    },
     {
       "name": "@site-ground/common",
       "ecosystem": "npm",
       "advisory": "MAL-2026-21712",
       "ghsa_id": "GHSA-fr8v-mxc5-v72x",
+      "published_at": "2026-12-08T20:53:38Z",
       "reason": "Malware in @site-ground/common",
       "source": "https://osv.dev/vulnerability/MAL-2026-21712"
     },
     {
-      "name": "anthropic-utils",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21797",
-      "ghsa_id": "GHSA-qxxf-4692-6m35",
-      "reason": "Malicious code in anthropic-utils (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21797"
-    },
-    {
-      "name": "claude-utils",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21798",
-      "ghsa_id": "GHSA-rgcw-2wxx-4x2f",
-      "reason": "Malicious code in claude-utils (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21798"
-    },
-    {
-      "name": "argus-fim",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21795",
-      "ghsa_id": "GHSA-j4mf-g8g4-5rjq",
-      "reason": "Malicious code in argus-fim (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21795"
-    },
-    {
-      "name": "zotero-mcp-server",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21771",
-      "ghsa_id": "GHSA-997x-r2vh-w8r5",
-      "reason": "Malicious code in zotero-mcp-server (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21771"
-    },
-    {
-      "name": "werty-kila",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21769",
-      "ghsa_id": "GHSA-49hc-gjxw-73wp",
-      "reason": "Malicious code in werty-kila (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21769"
-    },
-    {
-      "name": "vilok-pilak",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21768",
-      "ghsa_id": "GHSA-qj3p-6557-vw5m",
-      "reason": "Malicious code in vilok-pilak (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21768"
-    },
-    {
-      "name": "py-edge-telemetry",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21767",
-      "ghsa_id": "GHSA-wq4w-h4v3-w3rf",
-      "reason": "Malicious code in py-edge-telemetry (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21767"
-    },
-    {
-      "name": "azio-perti",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21766",
-      "ghsa_id": "GHSA-5mwf-q68j-7q85",
-      "reason": "Malicious code in azio-perti (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21766"
-    },
-    {
-      "name": "gs-quant-auth",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21770",
-      "ghsa_id": "GHSA-fwx8-2627-3q2r",
-      "reason": "Malicious code in gs-quant-auth (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21770"
-    },
-    {
-      "name": "greeting-color",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21750",
-      "ghsa_id": "GHSA-6xr9-6297-5ff4",
-      "reason": "Malicious code in greeting-color (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21750"
-    },
-    {
-      "name": "opsbase-utils",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21737",
-      "ghsa_id": "GHSA-8476-r854-6j5w",
-      "reason": "Malicious code in opsbase-utils (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21737"
-    },
-    {
-      "name": "weex-mcp",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21600",
-      "ghsa_id": "GHSA-j383-fgwf-vgh6",
-      "reason": "Malicious code in weex-mcp (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21600"
-    },
-    {
-      "name": "personals",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21599",
-      "ghsa_id": "GHSA-fhq2-prv7-gp94",
-      "reason": "Malicious code in personals (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21599"
-    },
-    {
-      "name": "py-dparsing",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21188",
-      "ghsa_id": "GHSA-58jx-qm3f-qr33",
-      "reason": "Malicious code in py-dparsing (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21188"
-    },
-    {
-      "name": "kitani-validator",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21168",
-      "ghsa_id": "GHSA-wv5g-mhwx-p58j",
-      "reason": "Malicious code in kitani-validator (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21168"
-    },
-    {
-      "name": "pearlrunner",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21162",
-      "ghsa_id": "GHSA-7cmc-wmm3-9r24",
-      "reason": "Malicious code in pearlrunner (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21162"
-    },
-    {
-      "name": "compress-template",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21158",
-      "ghsa_id": "GHSA-2436-x2w9-pr9j",
-      "reason": "Malicious code in compress-template (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21158"
-    },
-    {
-      "name": "py-parsedecode",
-      "ecosystem": "pypi",
-      "advisory": "MAL-2026-21157",
-      "ghsa_id": "GHSA-94c6-hg27-m6m3",
-      "reason": "Malicious code in py-parsedecode (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21157"
-    },
+      "name": "@site_ground/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21713",
+      "ghsa_id": "GHSA-g7r4-w3w5-8c47",
+      "published_at": "2026-12-08T20:53:38Z",
+      "reason": "Malware in @site_ground/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21713"
+    },
+    {
+      "name": "@securityai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21708",
+      "ghsa_id": "GHSA-3hw2-h6cx-f35c",
+      "published_at": "2026-12-08T20:53:38Z",
+      "reason": "Malware in @securityai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21708"
+    },
+    {
+      "name": "@shield_ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21710",
+      "ghsa_id": "GHSA-4mqj-4j39-cgjx",
+      "published_at": "2026-12-08T20:53:38Z",
+      "reason": "Malware in @shield_ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21710"
+    },
+    {
+      "name": "@shield-ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21709",
+      "ghsa_id": "GHSA-458m-8pjq-cw67",
+      "published_at": "2026-12-08T20:53:38Z",
+      "reason": "Malware in @shield-ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21709"
+    },
+    {
+      "name": "@reflectorbital/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21701",
+      "ghsa_id": "GHSA-265g-jcwr-vf5f",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @reflectorbital/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21701"
+    },
+    {
+      "name": "@safesuperintelligence/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21704",
+      "ghsa_id": "GHSA-8p8p-775p-h9w7",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @safesuperintelligence/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21704"
+    },
+    {
+      "name": "@sahara_ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21706",
+      "ghsa_id": "GHSA-x5vr-8vp4-fj5j",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @sahara_ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21706"
+    },
+    {
+      "name": "@saronic/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21707",
+      "ghsa_id": "GHSA-xr79-xfr2-42cp",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @saronic/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21707"
+    },
+    {
+      "name": "@shieldai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21711",
+      "ghsa_id": "GHSA-3x86-2283-5fhw",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @shieldai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21711"
+    },
+    {
+      "name": "@reflect_orbital/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21700",
+      "ghsa_id": "GHSA-27g3-3c9q-rrw3",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @reflect_orbital/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21700"
+    },
+    {
+      "name": "@reflect-orbital/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21699",
+      "ghsa_id": "GHSA-w6ff-chvj-6xgr",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @reflect-orbital/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21699"
+    },
+    {
+      "name": "@sahara-ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21705",
+      "ghsa_id": "GHSA-8838-w288-qrq8",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @sahara-ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21705"
+    },
+    {
+      "name": "@safe-superintelligence/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21702",
+      "ghsa_id": "GHSA-f43w-9cvx-6hp6",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @safe-superintelligence/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21702"
+    },
+    {
+      "name": "@safe_superintelligence/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21703",
+      "ghsa_id": "GHSA-87fx-76gh-c699",
+      "published_at": "2026-12-08T20:53:37Z",
+      "reason": "Malware in @safe_superintelligence/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21703"
+    },
+    {
+      "name": "@physical-intelligence/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21694",
+      "ghsa_id": "GHSA-xj2m-hm9j-jhr5",
+      "published_at": "2026-12-08T20:53:36Z",
+      "reason": "Malware in @physical-intelligence/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21694"
+    },
+    {
+      "name": "@quantum_leap/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21698",
+      "ghsa_id": "GHSA-rw7j-3vr6-vj84",
+      "published_at": "2026-12-08T20:53:36Z",
+      "reason": "Malware in @quantum_leap/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21698"
+    },
+    {
+      "name": "@physical_intelligence/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21695",
+      "ghsa_id": "GHSA-52hx-4q66-gj57",
+      "published_at": "2026-12-08T20:53:35Z",
+      "reason": "Malware in @physical_intelligence/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21695"
+    },
+    {
+      "name": "@open-router/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21692",
+      "ghsa_id": "GHSA-x38c-grhj-vw29",
+      "published_at": "2026-12-08T20:53:35Z",
+      "reason": "Malware in @open-router/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21692"
+    },
+    {
+      "name": "@open_router/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21693",
+      "ghsa_id": "GHSA-g4pm-w623-8fj8",
+      "published_at": "2026-12-08T20:53:35Z",
+      "reason": "Malware in @open_router/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21693"
+    },
+    {
+      "name": "@physicalintelligence/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21696",
+      "ghsa_id": "GHSA-xm27-5mr4-hhcx",
+      "published_at": "2026-12-08T20:53:35Z",
+      "reason": "Malware in @physicalintelligence/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21696"
+    },
+    {
+      "name": "@new_limit/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21687",
+      "ghsa_id": "GHSA-5jqr-43rq-m6mg",
+      "published_at": "2026-12-08T20:53:34Z",
+      "reason": "Malware in @new_limit/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21687"
+    },
+    {
+      "name": "@nexaai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21691",
+      "ghsa_id": "GHSA-525r-x59x-mxv6",
+      "published_at": "2026-12-08T20:53:34Z",
+      "reason": "Malware in @nexaai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21691"
+    },
+    {
+      "name": "@neurolink-ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21683",
+      "ghsa_id": "GHSA-4jcx-982f-vmwp",
+      "published_at": "2026-12-08T20:53:34Z",
+      "reason": "Malware in @neurolink-ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21683"
+    },
+    {
+      "name": "@new-limit/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21686",
+      "ghsa_id": "GHSA-x6jp-6cp4-49p2",
+      "published_at": "2026-12-08T20:53:34Z",
+      "reason": "Malware in @new-limit/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21686"
+    },
+    {
+      "name": "@nexa-ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21689",
+      "ghsa_id": "GHSA-4r4p-728p-jrvr",
+      "published_at": "2026-12-08T20:53:34Z",
+      "reason": "Malware in @nexa-ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21689"
+    },
+    {
+      "name": "@nexa_ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21690",
+      "ghsa_id": "GHSA-fwv9-h78g-c9mh",
+      "published_at": "2026-12-08T20:53:34Z",
+      "reason": "Malware in @nexa_ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21690"
+    },
+    {
+      "name": "@newlimit/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21688",
+      "ghsa_id": "GHSA-83w9-g7x5-hw4w",
+      "published_at": "2026-12-08T20:53:34Z",
+      "reason": "Malware in @newlimit/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21688"
+    },
+    {
+      "name": "@neurolinkai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21685",
+      "ghsa_id": "GHSA-59j5-wjrv-gpjr",
+      "published_at": "2026-12-08T20:53:34Z",
+      "reason": "Malware in @neurolinkai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21685"
+    },
+    {
+      "name": "@neurolink_ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21684",
+      "ghsa_id": "GHSA-4836-x872-fv4g",
+      "published_at": "2026-12-08T20:53:34Z",
+      "reason": "Malware in @neurolink_ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21684"
+    },
+    {
+      "name": "@mercor/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21680",
+      "ghsa_id": "GHSA-48hj-h8qm-xr7c",
+      "published_at": "2026-12-08T20:53:33Z",
+      "reason": "Malware in @mercor/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21680"
+    },
+    {
+      "name": "@mamaai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21679",
+      "ghsa_id": "GHSA-6mm4-44hj-mw9h",
+      "published_at": "2026-12-08T20:53:33Z",
+      "reason": "Malware in @mamaai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21679"
+    },
+    {
+      "name": "@mistral-ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21681",
+      "ghsa_id": "GHSA-84qg-c3wj-cqhq",
+      "published_at": "2026-12-08T20:53:33Z",
+      "reason": "Malware in @mistral-ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21681"
+    },
+    {
+      "name": "@mistral_ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21682",
+      "ghsa_id": "GHSA-93gv-5ff2-jmg6",
+      "published_at": "2026-12-08T20:53:33Z",
+      "reason": "Malware in @mistral_ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21682"
+    },
+    {
+      "name": "@listenlabs/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21678",
+      "ghsa_id": "GHSA-7m3c-j5hp-h2hv",
+      "published_at": "2026-12-08T20:53:32Z",
+      "reason": "Malware in @listenlabs/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21678"
+    },
+    {
+      "name": "@leap-xpert/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21674",
+      "ghsa_id": "GHSA-c3gh-69r3-4g98",
+      "published_at": "2026-12-08T20:53:32Z",
+      "reason": "Malware in @leap-xpert/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21674"
+    },
+    {
+      "name": "@listen_labs/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21677",
+      "ghsa_id": "GHSA-rg4g-c66h-4g43",
+      "published_at": "2026-12-08T20:53:32Z",
+      "reason": "Malware in @listen_labs/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21677"
+    },
+    {
+      "name": "@listen-labs/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21676",
+      "ghsa_id": "GHSA-9694-g3fm-vvhf",
+      "published_at": "2026-12-08T20:53:32Z",
+      "reason": "Malware in @listen-labs/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21676"
+    },
+    {
+      "name": "@lang-graph/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21671",
+      "ghsa_id": "GHSA-fcfx-jjvh-jfjp",
+      "published_at": "2026-12-08T20:53:32Z",
+      "reason": "Malware in @lang-graph/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21671"
+    },
+    {
+      "name": "@leap_xpert/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21675",
+      "ghsa_id": "GHSA-3hjv-7gg8-f4wg",
+      "published_at": "2026-12-08T20:53:32Z",
+      "reason": "Malware in @leap_xpert/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21675"
+    },
+    {
+      "name": "@infinite_machine/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21667",
+      "ghsa_id": "GHSA-v7hp-jg5r-6m4h",
+      "published_at": "2026-12-08T20:53:31Z",
+      "reason": "Malware in @infinite_machine/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21667"
+    },
+    {
+      "name": "@infinitemachine/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21668",
+      "ghsa_id": "GHSA-7h5q-fhpp-9827",
+      "published_at": "2026-12-08T20:53:31Z",
+      "reason": "Malware in @infinitemachine/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21668"
+    },
+    {
+      "name": "@knowde/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21669",
+      "ghsa_id": "GHSA-qgvv-v3wc-62gq",
+      "published_at": "2026-12-08T20:53:31Z",
+      "reason": "Malware in @knowde/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21669"
+    },
+    {
+      "name": "@infinite-machine/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21666",
+      "ghsa_id": "GHSA-7cwj-wh9p-26mr",
+      "published_at": "2026-12-08T20:53:31Z",
+      "reason": "Malware in @infinite-machine/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21666"
+    },
+    {
+      "name": "@lang_chain/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21672",
+      "ghsa_id": "GHSA-vg5h-q8q8-h4x4",
+      "published_at": "2026-12-08T20:53:31Z",
+      "reason": "Malware in @lang_chain/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21672"
+    },
+    {
+      "name": "@lang_graph/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21673",
+      "ghsa_id": "GHSA-35r8-j24f-gv64",
+      "published_at": "2026-12-08T20:53:31Z",
+      "reason": "Malware in @lang_graph/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21673"
+    },
+    {
+      "name": "@lang-chain/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21670",
+      "ghsa_id": "GHSA-v37g-7rj7-jpjm",
+      "published_at": "2026-12-08T20:53:31Z",
+      "reason": "Malware in @lang-chain/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21670"
+    },
+    {
+      "name": "@draft-kings/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21660",
+      "ghsa_id": "GHSA-mh6h-j42g-j3mw",
+      "published_at": "2026-12-08T20:53:30Z",
+      "reason": "Malware in @draft-kings/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21660"
+    },
+    {
+      "name": "@hightouchai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21665",
+      "ghsa_id": "GHSA-5vpp-99vj-c498",
+      "published_at": "2026-12-08T20:53:30Z",
+      "reason": "Malware in @hightouchai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21665"
+    },
+    {
+      "name": "@gecko-robotics/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21663",
+      "ghsa_id": "GHSA-ph2c-xg2c-xgjc",
+      "published_at": "2026-12-08T20:53:30Z",
+      "reason": "Malware in @gecko-robotics/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21663"
+    },
+    {
+      "name": "@draft_kings/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21661",
+      "ghsa_id": "GHSA-pvpc-7478-q5vw",
+      "published_at": "2026-12-08T20:53:30Z",
+      "reason": "Malware in @draft_kings/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21661"
+    },
+    {
+      "name": "@gecko_robotics/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21664",
+      "ghsa_id": "GHSA-f4q6-x3wm-cm6m",
+      "published_at": "2026-12-08T20:53:30Z",
+      "reason": "Malware in @gecko_robotics/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21664"
+    },
+    {
+      "name": "@eclypsium/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21662",
+      "ghsa_id": "GHSA-2m8c-jc6p-pmpm",
+      "published_at": "2026-12-08T20:53:30Z",
+      "reason": "Malware in @eclypsium/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21662"
+    },
+    {
+      "name": "@cloudnova/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21657",
+      "ghsa_id": "GHSA-54c5-wvf2-vp4m",
+      "published_at": "2026-12-08T20:53:29Z",
+      "reason": "Malware in @cloudnova/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21657"
+    },
+    {
+      "name": "@comai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21658",
+      "ghsa_id": "GHSA-556x-c6qj-h666",
+      "published_at": "2026-12-08T20:53:29Z",
+      "reason": "Malware in @comai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21658"
+    },
+    {
+      "name": "@click-house/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21653",
+      "ghsa_id": "GHSA-cpcr-393x-hcxj",
+      "published_at": "2026-12-08T20:53:29Z",
+      "reason": "Malware in @click-house/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21653"
+    },
+    {
+      "name": "@dadaai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21659",
+      "ghsa_id": "GHSA-f6r4-pq37-9p6g",
+      "published_at": "2026-12-08T20:53:29Z",
+      "reason": "Malware in @dadaai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21659"
+    },
+    {
+      "name": "@cloud_nova/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21656",
+      "ghsa_id": "GHSA-jw33-8vx7-p47p",
+      "published_at": "2026-12-08T20:53:29Z",
+      "reason": "Malware in @cloud_nova/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21656"
+    },
+    {
+      "name": "@cents/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21652",
+      "ghsa_id": "GHSA-9vjc-237q-x7vr",
+      "published_at": "2026-12-08T20:53:29Z",
+      "reason": "Malware in @cents/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21652"
+    },
+    {
+      "name": "@cloud-nova/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21655",
+      "ghsa_id": "GHSA-9jj3-84cc-2xmp",
+      "published_at": "2026-12-08T20:53:29Z",
+      "reason": "Malware in @cloud-nova/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21655"
+    },
+    {
+      "name": "@atomesusai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21645",
+      "ghsa_id": "GHSA-4735-pqw4-6h4j",
+      "published_at": "2026-12-08T20:53:28Z",
+      "reason": "Malware in @atomesusai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21645"
+    },
+    {
+      "name": "@click_house/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21654",
+      "ghsa_id": "GHSA-fc6h-5779-36f3",
+      "published_at": "2026-12-08T20:53:28Z",
+      "reason": "Malware in @click_house/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21654"
+    },
+    {
+      "name": "@base-power/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21647",
+      "ghsa_id": "GHSA-c2c8-47p7-52f2",
+      "published_at": "2026-12-08T20:53:28Z",
+      "reason": "Malware in @base-power/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21647"
+    },
+    {
+      "name": "@captions/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21651",
+      "ghsa_id": "GHSA-m3jf-wp69-3px8",
+      "published_at": "2026-12-08T20:53:28Z",
+      "reason": "Malware in @captions/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21651"
+    },
+    {
+      "name": "@basepower/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21649",
+      "ghsa_id": "GHSA-8jqg-g9gp-xjmj",
+      "published_at": "2026-12-08T20:53:27Z",
+      "reason": "Malware in @basepower/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21649"
+    },
+    {
+      "name": "@babyai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21646",
+      "ghsa_id": "GHSA-q659-v4vp-w4w9",
+      "published_at": "2026-12-08T20:53:27Z",
+      "reason": "Malware in @babyai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21646"
+    },
+    {
+      "name": "@base_power/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21648",
+      "ghsa_id": "GHSA-p5mj-5vqm-c5p9",
+      "published_at": "2026-12-08T20:53:27Z",
+      "reason": "Malware in @base_power/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21648"
+    },
+    {
+      "name": "@atomesus-ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21643",
+      "ghsa_id": "GHSA-83r5-7jqx-8mw8",
+      "published_at": "2026-12-08T20:53:27Z",
+      "reason": "Malware in @atomesus-ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21643"
+    },
+    {
+      "name": "@atificial-intelligence/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21639",
+      "ghsa_id": "GHSA-6f5w-r3v7-34hq",
+      "published_at": "2026-12-08T20:53:27Z",
+      "reason": "Malware in @atificial-intelligence/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21639"
+    },
+    {
+      "name": "@buildops/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21650",
+      "ghsa_id": "GHSA-2695-p7g8-55x8",
+      "published_at": "2026-12-08T20:53:27Z",
+      "reason": "Malware in @buildops/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21650"
+    },
+    {
+      "name": "@atificial_intelligence/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21640",
+      "ghsa_id": "GHSA-8qp3-8hx6-pw8g",
+      "published_at": "2026-12-08T20:53:27Z",
+      "reason": "Malware in @atificial_intelligence/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21640"
+    },
+    {
+      "name": "@atomesus_ai/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21644",
+      "ghsa_id": "GHSA-67r2-f488-837p",
+      "published_at": "2026-12-08T20:53:27Z",
+      "reason": "Malware in @atomesus_ai/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21644"
+    },
+    {
+      "name": "@atificialintelligence/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21641",
+      "ghsa_id": "GHSA-rx29-8c4v-m47q",
+      "published_at": "2026-12-08T20:53:26Z",
+      "reason": "Malware in @atificialintelligence/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21641"
+    },
+    {
+      "name": "@atomesus/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21642",
+      "ghsa_id": "GHSA-v9cf-5mmw-8p6q",
+      "published_at": "2026-12-08T20:53:26Z",
+      "reason": "Malware in @atomesus/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21642"
+    },
+    {
+      "name": "@ataraxis/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21638",
+      "ghsa_id": "GHSA-vvpq-vj2c-w37w",
+      "published_at": "2026-12-08T20:53:26Z",
+      "reason": "Malware in @ataraxis/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21638"
+    },
+    {
+      "name": "@astranis/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21637",
+      "ghsa_id": "GHSA-pj2x-5x83-6f55",
+      "published_at": "2026-12-08T20:53:26Z",
+      "reason": "Malware in @astranis/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21637"
+    },
+    {
+      "name": "@anduril_industries/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21633",
+      "ghsa_id": "GHSA-2grx-c3qg-ppj2",
+      "published_at": "2026-12-08T20:53:25Z",
+      "reason": "Malware in @anduril_industries/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21633"
+    },
+    {
+      "name": "@applied_intuition/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21636",
+      "ghsa_id": "GHSA-v3jv-vx5h-pg7m",
+      "published_at": "2026-12-08T20:53:25Z",
+      "reason": "Malware in @applied_intuition/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21636"
+    },
+    {
+      "name": "@applied-intuition/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21635",
+      "ghsa_id": "GHSA-7m7m-fjx7-gvq4",
+      "published_at": "2026-12-08T20:53:25Z",
+      "reason": "Malware in @applied-intuition/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21635"
+    },
+    {
+      "name": "@ambience-healthcare/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21630",
+      "ghsa_id": "GHSA-r43x-vg8r-2g8x",
+      "published_at": "2026-12-08T20:53:25Z",
+      "reason": "Malware in @ambience-healthcare/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21630"
+    },
+    {
+      "name": "@ambience_healthcare/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21631",
+      "ghsa_id": "GHSA-r5vg-p8pq-hpwq",
+      "published_at": "2026-12-08T20:53:25Z",
+      "reason": "Malware in @ambience_healthcare/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21631"
+    },
+    {
+      "name": "@andurilindustries/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21634",
+      "ghsa_id": "GHSA-g4cm-5p82-5vjm",
+      "published_at": "2026-12-08T20:53:25Z",
+      "reason": "Malware in @andurilindustries/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21634"
+    },
+    {
+      "name": "@ambiencehealthcare/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21632",
+      "ghsa_id": "GHSA-6q6p-67f2-jxq2",
+      "published_at": "2026-12-08T20:53:24Z",
+      "reason": "Malware in @ambiencehealthcare/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21632"
+    },
+    {
+      "name": "@aisecurity/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21629",
+      "ghsa_id": "GHSA-59hw-rwpc-6hmp",
+      "published_at": "2026-12-08T20:53:24Z",
+      "reason": "Malware in @aisecurity/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21629"
+    },
+    {
+      "name": "@adaptivesecurity/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21627",
+      "ghsa_id": "GHSA-pg24-5jqm-gf4h",
+      "published_at": "2026-12-08T20:53:24Z",
+      "reason": "Malware in @adaptivesecurity/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21627"
+    },
+    {
+      "name": "@ai.com/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21628",
+      "ghsa_id": "GHSA-jphx-f2rq-8c8w",
+      "published_at": "2026-12-08T20:53:24Z",
+      "reason": "Malware in @ai.com/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21628"
+    },
+    {
+      "name": "@adaptive_security/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21626",
+      "ghsa_id": "GHSA-4g4c-qvhh-44pc",
+      "published_at": "2026-12-08T20:53:24Z",
+      "reason": "Malware in @adaptive_security/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21626"
+    },
+    {
+      "name": "@adaptive-security/common",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21625",
+      "ghsa_id": "GHSA-hfj5-8m2j-v74r",
+      "published_at": "2026-12-08T20:53:24Z",
+      "reason": "Malware in @adaptive-security/common",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21625"
+    },
+    {
+      "name": "@web2apkbail/baileys",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-20681",
+      "ghsa_id": "GHSA-7hwc-p83h-xgqr",
+      "published_at": "2026-12-08T20:33:53Z",
+      "reason": "Malware in @web2apkbail/baileys",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20681"
+    },
+    {
+      "name": "@angkasabaileys/baileys",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-20678",
+      "ghsa_id": "GHSA-868p-8q69-6vmg",
+      "published_at": "2026-12-08T20:32:33Z",
+      "reason": "Malware in @angkasabaileys/baileys",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20678"
+    },
+    {
+      "name": "@alexiddev/baileys",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-20677",
+      "ghsa_id": "GHSA-45vr-6x63-23wc",
+      "published_at": "2026-12-08T20:30:55Z",
+      "reason": "Malware in @alexiddev/baileys",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20677"
+    },
+    {
+      "name": "@principal-developer-portal/api-portal-plugins",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21697",
+      "ghsa_id": "GHSA-3vg6-w2wx-4w39",
+      "published_at": "2026-12-08T20:24:32Z",
+      "reason": "Malware in @principal-developer-portal/api-portal-plugins",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21697"
+    },
+    {
+      "name": "motion-catalog-engine",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21602",
+      "ghsa_id": "GHSA-h63f-crq9-cc42",
+      "published_at": "2026-12-08T12:39:25Z",
+      "reason": "Malware in motion-catalog-engine",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21602"
+    },
+    {
+      "name": "@thenth8/motion-bridge",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21601",
+      "ghsa_id": "GHSA-wp5w-8g8q-4536",
+      "published_at": "2026-12-08T12:39:25Z",
+      "reason": "Malware in @thenth8/motion-bridge",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21601"
+    },
+    {
+      "name": "kivra_client",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21179",
+      "ghsa_id": "GHSA-m9xq-q986-p5rr",
+      "published_at": "2026-12-08T12:08:16Z",
+      "reason": "Malware in kivra_client",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21179"
+    },
+    {
+      "name": "fulfillment-cuprum-auth-widget",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-16176",
+      "ghsa_id": "GHSA-9qhm-9gxw-p7xc",
+      "published_at": "2026-12-08T12:08:14Z",
+      "reason": "Malware in fulfillment-cuprum-auth-widget",
+      "source": "https://osv.dev/vulnerability/MAL-2026-16176"
+    },
+    {
+      "name": "dc-scope-check-probe",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21598",
+      "ghsa_id": "GHSA-88jr-9qc3-f732",
+      "published_at": "2026-12-08T12:08:14Z",
+      "reason": "Malware in dc-scope-check-probe",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21598"
+    },
+    {
+      "name": "dc_poc_runner_smoke",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21178",
+      "ghsa_id": "GHSA-q73q-p2h8-34x5",
+      "published_at": "2026-12-08T12:08:14Z",
+      "reason": "Malware in dc_poc_runner_smoke",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21178"
+    },
+    {
+      "name": "org.nuget.system.runtime.compilerservices.unsafe",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21596",
+      "ghsa_id": "GHSA-vmr6-jfcj-h3wv",
+      "published_at": "2026-12-08T06:30:35Z",
+      "reason": "Malicious code in org.nuget.system.runtime.compilerservices.unsafe (npm)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21596"
+    },
+    {
+      "name": "faster-axios",
+      "ecosystem": "npm",
+      "advisory": "MAL-2026-21597",
+      "ghsa_id": "GHSA-f82j-4h3c-47x6",
+      "published_at": "2026-12-08T06:30:32Z",
+      "reason": "Malicious code in faster-axios (npm)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-21597"
+    },
+    {
+      "name": "certify-web",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20257",
+      "ghsa_id": "GHSA-v97v-7r82-xcjg",
+      "published_at": "2026-11-20T00:31:21Z",
+      "reason": "Malicious code in certify-web (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20257"
+    },
+    {
+      "name": "flo-pro-adk",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20219",
+      "ghsa_id": "GHSA-q9fg-wfvh-ggp3",
+      "published_at": "2026-11-19T15:31:17Z",
+      "reason": "Malicious code in flo-pro-adk (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20219"
+    },
+    {
+      "name": "solana-utils-terminalmoney1",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20136",
+      "ghsa_id": "GHSA-xcrh-m987-2gc7",
+      "published_at": "2026-11-18T21:31:18Z",
+      "reason": "Malicious code in solana-utils-terminalmoney1 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20136"
+    },
+    {
+      "name": "solana-py-utils",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20135",
+      "ghsa_id": "GHSA-5f4r-g88f-gvwq",
+      "published_at": "2026-11-18T21:31:18Z",
+      "reason": "Malicious code in solana-py-utils (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20135"
+    },
+    {
+      "name": "anchorpy-utils",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20134",
+      "ghsa_id": "GHSA-fq8c-cf54-787p",
+      "published_at": "2026-11-18T21:31:18Z",
+      "reason": "Malicious code in anchorpy-utils (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20134"
+    },
+    {
+      "name": "qimsdk-app-builder",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20120",
+      "ghsa_id": "GHSA-3qjx-3879-f59j",
+      "published_at": "2026-11-18T12:31:31Z",
+      "reason": "Malicious code in qimsdk-app-builder (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20120"
+    },
+    {
+      "name": "robloxapiaccess",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20112",
+      "ghsa_id": "GHSA-m454-f968-8mm6",
+      "published_at": "2026-11-18T06:30:27Z",
+      "reason": "Malicious code in robloxapiaccess (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20112"
+    },
+    {
+      "name": "setnetwork",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20117",
+      "ghsa_id": "GHSA-28jx-3vgf-w5vr",
+      "published_at": "2026-11-18T06:30:26Z",
+      "reason": "Malicious code in setnetwork (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20117"
+    },
+    {
+      "name": "libide",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20114",
+      "ghsa_id": "GHSA-53f3-fr3w-q637",
+      "published_at": "2026-11-18T06:30:26Z",
+      "reason": "Malicious code in libide (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20114"
+    },
+    {
+      "name": "test23414234234",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20118",
+      "ghsa_id": "GHSA-q6j5-5xjf-4vc7",
+      "published_at": "2026-11-18T06:30:26Z",
+      "reason": "Malicious code in test23414234234 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20118"
+    },
+    {
+      "name": "quick-telegram-sender",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20116",
+      "ghsa_id": "GHSA-wv8m-qjx2-frc6",
+      "published_at": "2026-11-18T06:30:26Z",
+      "reason": "Malicious code in quick-telegram-sender (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20116"
+    },
+    {
+      "name": "libidreq",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20115",
+      "ghsa_id": "GHSA-qrhw-9vgf-g3g4",
+      "published_at": "2026-11-18T06:30:26Z",
+      "reason": "Malicious code in libidreq (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20115"
+    },
+    {
+      "name": "aeivasta",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20113",
+      "ghsa_id": "GHSA-ppjj-9v2m-rqrg",
+      "published_at": "2026-11-18T06:30:26Z",
+      "reason": "Malicious code in aeivasta (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20113"
+    },
+    {
+      "name": "gguf-accelerator",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20102",
+      "ghsa_id": "GHSA-wffj-527j-c4gj",
+      "published_at": "2026-11-18T00:31:26Z",
+      "reason": "Malicious code in gguf-accelerator (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20102"
+    },
+    {
+      "name": "agent-framework",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20101",
+      "ghsa_id": "GHSA-764m-3ppc-5m73",
+      "published_at": "2026-11-18T00:31:26Z",
+      "reason": "Malicious code in agent-framework (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20101"
+    },
+    {
+      "name": "mcp-aevo-server",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20068",
+      "ghsa_id": "GHSA-g97f-vppp-p428",
+      "published_at": "2026-11-17T18:31:27Z",
+      "reason": "Malicious code in mcp-aevo-server (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20068"
+    },
+    {
+      "name": "lampouali",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20056",
+      "ghsa_id": "GHSA-q7f6-x6q9-25jm",
+      "published_at": "2026-11-17T12:31:44Z",
+      "reason": "Malicious code in lampouali (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20056"
+    },
+    {
+      "name": "logger-prefix-buffer-lexer",
+      "ecosystem": "pypi",
+      "advisory": "MAL-2026-20059",
+      "ghsa_id": "GHSA-6rr6-px42-fhx3",
+      "published_at": "2026-11-17T12:31:44Z",
+      "reason": "Malicious code in logger-prefix-buffer-lexer (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20059"
+    },
     {
-      "name": "apimpact-sync",
+      "name": "pliktre",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21156",
-      "ghsa_id": "GHSA-8ph4-r3wj-fhqp",
-      "reason": "Malicious code in apimpact-sync (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21156"
+      "advisory": "MAL-2026-20057",
+      "ghsa_id": "GHSA-v9m2-f332-4x3q",
+      "published_at": "2026-11-17T12:31:44Z",
+      "reason": "Malicious code in pliktre (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20057"
     },
     {
-      "name": "tesec",
+      "name": "pepestyglo",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21151",
-      "ghsa_id": "GHSA-6f8m-mxh2-hq2c",
-      "reason": "Malicious code in tesec (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21151"
+      "advisory": "MAL-2026-20060",
+      "ghsa_id": "GHSA-4c84-hmpx-q5wj",
+      "published_at": "2026-11-17T12:31:44Z",
+      "reason": "Malicious code in pepestyglo (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-20060"
     },
     {
-      "name": "colook",
+      "name": "my-signature",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21150",
-      "ghsa_id": "GHSA-m93r-hxmq-mrrc",
-      "reason": "Malicious code in colook (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21150"
+      "advisory": "MAL-2026-19953",
+      "ghsa_id": "GHSA-vgw5-5gvv-4mgw",
+      "published_at": "2026-11-16T12:31:40Z",
+      "reason": "Malicious code in my-signature (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19953"
     },
     {
-      "name": "ramap",
+      "name": "usdm-minting-client",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21152",
-      "ghsa_id": "GHSA-vrx9-prcg-2jmf",
-      "reason": "Malicious code in ramap (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21152"
+      "advisory": "MAL-2026-19952",
+      "ghsa_id": "GHSA-v882-m3jg-6xj6",
+      "published_at": "2026-11-16T12:31:40Z",
+      "reason": "Malicious code in usdm-minting-client (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19952"
     },
     {
-      "name": "basic-crypt",
+      "name": "my-signatureu",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21149",
-      "ghsa_id": "GHSA-6433-wpvf-g5qv",
-      "reason": "Malicious code in basic-crypt (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21149"
+      "advisory": "MAL-2026-19955",
+      "ghsa_id": "GHSA-cv98-wccv-mv8p",
+      "published_at": "2026-11-16T12:31:40Z",
+      "reason": "Malicious code in my-signatureu (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19955"
     },
     {
-      "name": "apimpact",
+      "name": "ldk-node",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21153",
-      "ghsa_id": "GHSA-pfv3-prq2-j9f3",
-      "reason": "Malicious code in apimpact (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21153"
+      "advisory": "MAL-2026-19954",
+      "ghsa_id": "GHSA-vxjx-jrjx-wwm8",
+      "published_at": "2026-11-16T12:31:40Z",
+      "reason": "Malicious code in ldk-node (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19954"
     },
     {
-      "name": "pyparserdecode",
+      "name": "my-poc-sandbox",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21154",
-      "ghsa_id": "GHSA-j8rf-f5qp-p7mg",
-      "reason": "Malicious code in pyparserdecode (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21154"
+      "advisory": "MAL-2026-19951",
+      "ghsa_id": "GHSA-3rjm-5865-523c",
+      "published_at": "2026-11-16T09:30:30Z",
+      "reason": "Malicious code in my-poc-sandbox (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19951"
     },
     {
-      "name": "mailreader",
+      "name": "gatepay-sdk-python",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21148",
-      "ghsa_id": "GHSA-p2gv-9m7v-8m8m",
-      "reason": "Malicious code in mailreader (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21148"
+      "advisory": "MAL-2026-19942",
+      "ghsa_id": "GHSA-rp2f-46j6-grv4",
+      "published_at": "2026-11-15T09:30:22Z",
+      "reason": "Malicious code in gatepay-sdk-python (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19942"
     },
     {
-      "name": "confext",
+      "name": "gateio-v4",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21147",
-      "ghsa_id": "GHSA-2w76-98jj-hjwm",
-      "reason": "Malicious code in confext (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21147"
+      "advisory": "MAL-2026-19940",
+      "ghsa_id": "GHSA-8chm-xj53-hg7h",
+      "published_at": "2026-11-15T03:30:23Z",
+      "reason": "Malicious code in gateio-v4 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19940"
     },
     {
-      "name": "git-apple-llvm",
+      "name": "gateio-client",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21144",
-      "ghsa_id": "GHSA-vmr4-g5fm-gj5q",
-      "reason": "Malicious code in git-apple-llvm (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21144"
+      "advisory": "MAL-2026-19933",
+      "ghsa_id": "GHSA-29h4-x5fq-cp34",
+      "published_at": "2026-11-14T18:30:22Z",
+      "reason": "Malicious code in gateio-client (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19933"
     },
     {
-      "name": "saql4l",
+      "name": "gateio-sdk",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21086",
-      "ghsa_id": "GHSA-qr7x-fq66-5325",
-      "reason": "Malicious code in saql4l (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21086"
+      "advisory": "MAL-2026-19936",
+      "ghsa_id": "GHSA-xjgf-m5q9-6gpf",
+      "published_at": "2026-11-14T18:30:22Z",
+      "reason": "Malicious code in gateio-sdk (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19936"
     },
     {
-      "name": "modern-csv",
+      "name": "ps-bool",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21051",
-      "ghsa_id": "GHSA-j2x8-r3mm-4mj4",
-      "reason": "Malicious code in modern-csv (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21051"
+      "advisory": "MAL-2026-19934",
+      "ghsa_id": "GHSA-fmcm-6g66-p65w",
+      "published_at": "2026-11-14T18:30:22Z",
+      "reason": "Malicious code in ps-bool (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19934"
     },
     {
-      "name": "update-packages",
+      "name": "gateio-ws",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21039",
-      "ghsa_id": "GHSA-gwgh-m6pj-fpqx",
-      "reason": "Malicious code in update-packages (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21039"
+      "advisory": "MAL-2026-19937",
+      "ghsa_id": "GHSA-h6gp-mprh-hhhv",
+      "published_at": "2026-11-14T18:30:22Z",
+      "reason": "Malicious code in gateio-ws (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19937"
     },
     {
-      "name": "ghraphy",
+      "name": "demo-pingtest-xyz",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21038",
-      "ghsa_id": "GHSA-mrw6-p7cq-8fhq",
-      "reason": "Malicious code in ghraphy (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21038"
+      "advisory": "MAL-2026-19935",
+      "ghsa_id": "GHSA-7r7f-5mcw-j79p",
+      "published_at": "2026-11-14T18:30:22Z",
+      "reason": "Malicious code in demo-pingtest-xyz (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19935"
     },
     {
-      "name": "pylithium",
+      "name": "xrfdc",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21001",
-      "ghsa_id": "GHSA-2qrw-fq65-rmgj",
-      "reason": "Malicious code in pylithium (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21001"
+      "advisory": "MAL-2026-19932",
+      "ghsa_id": "GHSA-fmq9-qj28-89vh",
+      "published_at": "2026-11-14T12:31:18Z",
+      "reason": "Malicious code in xrfdc (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19932"
     },
     {
-      "name": "calculates",
+      "name": "trezortranslate",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-21000",
-      "ghsa_id": "GHSA-7g63-7v2x-8gmr",
-      "reason": "Malicious code in calculates (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-21000"
+      "advisory": "MAL-2026-19930",
+      "ghsa_id": "GHSA-9fc6-4mrc-h6pp",
+      "published_at": "2026-11-14T09:31:14Z",
+      "reason": "Malicious code in trezortranslate (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19930"
     },
     {
-      "name": "reuquests",
+      "name": "axiom-dragon-xyz",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20955",
-      "ghsa_id": "GHSA-qx7r-x94p-frxw",
-      "reason": "Malicious code in reuquests (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20955"
+      "advisory": "MAL-2026-19289",
+      "ghsa_id": "GHSA-xxj6-4xmj-wx6q",
+      "published_at": "2026-11-13T21:32:21Z",
+      "reason": "Malicious code in axiom-dragon-xyz (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19289"
     },
     {
-      "name": "shenghuo2-getshell",
+      "name": "qap793gl4l",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20944",
-      "ghsa_id": "GHSA-g26f-h2vx-h87j",
-      "reason": "Malicious code in shenghuo2-getshell (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20944"
+      "advisory": "MAL-2026-19259",
+      "ghsa_id": "GHSA-rm58-9wp3-cwmv",
+      "published_at": "2026-11-13T21:32:21Z",
+      "reason": "Malicious code in qap793gl4l (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19259"
     },
     {
-      "name": "slogsec",
+      "name": "testing1345",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20898",
-      "ghsa_id": "GHSA-c983-wppc-c643",
-      "reason": "Malicious code in slogsec (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20898"
+      "advisory": "MAL-2026-19247",
+      "ghsa_id": "GHSA-w462-j2j5-xmp7",
+      "published_at": "2026-11-13T18:31:54Z",
+      "reason": "Malicious code in testing1345 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19247"
     },
     {
-      "name": "skytext",
+      "name": "my-mcp-server-driving-license-ocr",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20897",
-      "ghsa_id": "GHSA-49rq-j3mr-6958",
-      "reason": "Malicious code in skytext (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20897"
+      "advisory": "MAL-2026-19204",
+      "ghsa_id": "GHSA-wg5f-m5mv-gmjg",
+      "published_at": "2026-11-13T03:32:04Z",
+      "reason": "Malicious code in my-mcp-server-driving-license-ocr (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19204"
     },
     {
-      "name": "frint",
+      "name": "garvisometerui",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20896",
-      "ghsa_id": "GHSA-7qx3-2fjj-6wmg",
-      "reason": "Malicious code in frint (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20896"
+      "advisory": "MAL-2026-19206",
+      "ghsa_id": "GHSA-85xg-c949-ffc6",
+      "published_at": "2026-11-13T03:32:03Z",
+      "reason": "Malicious code in garvisometerui (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19206"
     },
     {
-      "name": "d42-core-app-saas",
+      "name": "voxcpmttslora",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20775",
-      "ghsa_id": "GHSA-m4x2-xwv3-gqxj",
-      "reason": "Malicious code in d42-core-app-saas (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20775"
+      "advisory": "MAL-2026-19208",
+      "ghsa_id": "GHSA-57cv-8g8v-9vg9",
+      "published_at": "2026-11-13T03:32:03Z",
+      "reason": "Malicious code in voxcpmttslora (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19208"
     },
     {
-      "name": "spaproject",
+      "name": "qwen3ttsui",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20774",
-      "ghsa_id": "GHSA-qr47-qrq2-9rvx",
-      "reason": "Malicious code in spaproject (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20774"
+      "advisory": "MAL-2026-19207",
+      "ghsa_id": "GHSA-jh3g-jv4f-xccp",
+      "published_at": "2026-11-13T03:32:03Z",
+      "reason": "Malicious code in qwen3ttsui (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19207"
     },
     {
-      "name": "autoreply",
+      "name": "fetchium",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20749",
-      "ghsa_id": "GHSA-29mh-92c7-hhmx",
-      "reason": "Malicious code in autoreply (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20749"
+      "advisory": "MAL-2026-19203",
+      "ghsa_id": "GHSA-xjmc-fp37-3wx5",
+      "published_at": "2026-11-13T03:32:03Z",
+      "reason": "Malicious code in fetchium (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19203"
     },
     {
-      "name": "saazsdz",
+      "name": "acustoviasr",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20757",
-      "ghsa_id": "GHSA-jcpm-xj6w-jhfg",
-      "reason": "Malicious code in saazsdz (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20757"
+      "advisory": "MAL-2026-19199",
+      "ghsa_id": "GHSA-79gc-4mjg-34pw",
+      "published_at": "2026-11-13T00:31:29Z",
+      "reason": "Malicious code in acustoviasr (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19199"
     },
     {
-      "name": "boogishell3",
+      "name": "dashloom",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20753",
-      "ghsa_id": "GHSA-v6w3-256p-9pmr",
-      "reason": "Malicious code in boogishell3 (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20753"
+      "advisory": "MAL-2026-19202",
+      "ghsa_id": "GHSA-fwqr-fm22-x7rr",
+      "published_at": "2026-11-13T00:31:29Z",
+      "reason": "Malicious code in dashloom (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19202"
     },
     {
-      "name": "myshellcode2",
+      "name": "stackvane",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20755",
-      "ghsa_id": "GHSA-7hhg-gwj9-j2hr",
-      "reason": "Malicious code in myshellcode2 (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20755"
+      "advisory": "MAL-2026-19190",
+      "ghsa_id": "GHSA-q6vp-c3x6-rcm7",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in stackvane (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19190"
     },
     {
-      "name": "zwhrce",
+      "name": "phoneliasr",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20763",
-      "ghsa_id": "GHSA-57wp-cfp9-f5j7",
-      "reason": "Malicious code in zwhrce (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20763"
+      "advisory": "MAL-2026-19188",
+      "ghsa_id": "GHSA-3825-797w-7759",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in phoneliasr (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19188"
     },
     {
-      "name": "myshellcode4",
+      "name": "voxgramasr",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20756",
-      "ghsa_id": "GHSA-p822-9m4m-w6gj",
-      "reason": "Malicious code in myshellcode4 (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20756"
+      "advisory": "MAL-2026-19191",
+      "ghsa_id": "GHSA-c2cg-xfcg-55r9",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in voxgramasr (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19191"
     },
     {
-      "name": "xxxxssss",
+      "name": "voxrelitts",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20762",
-      "ghsa_id": "GHSA-qfjx-f933-65w6",
-      "reason": "Malicious code in xxxxssss (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20762"
+      "advisory": "MAL-2026-19192",
+      "ghsa_id": "GHSA-qmvr-7gcf-q6c2",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in voxrelitts (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19192"
     },
     {
-      "name": "shellapp",
+      "name": "spectrova",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20759",
-      "ghsa_id": "GHSA-fv36-4xvm-5898",
-      "reason": "Malicious code in shellapp (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20759"
+      "advisory": "MAL-2026-19189",
+      "ghsa_id": "GHSA-2w2f-53c6-27cg",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in spectrova (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19189"
     },
     {
-      "name": "sadsacxz",
+      "name": "wavforge",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20758",
-      "ghsa_id": "GHSA-ph52-jjgg-8rh3",
-      "reason": "Malicious code in sadsacxz (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20758"
+      "advisory": "MAL-2026-19193",
+      "ghsa_id": "GHSA-rgqq-jq87-46hw",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in wavforge (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19193"
     },
     {
-      "name": "shellapp1",
+      "name": "garvisuite",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20760",
-      "ghsa_id": "GHSA-cf93-jh98-f6x8",
-      "reason": "Malicious code in shellapp1 (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20760"
+      "advisory": "MAL-2026-19184",
+      "ghsa_id": "GHSA-26j8-ph86-vrv3",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in garvisuite (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19184"
     },
     {
-      "name": "xxxsss",
+      "name": "melstagen",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20761",
-      "ghsa_id": "GHSA-jhp8-cfjq-qpm7",
-      "reason": "Malicious code in xxxsss (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20761"
+      "advisory": "MAL-2026-19187",
+      "ghsa_id": "GHSA-vpj7-5jxv-rfhr",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in melstagen (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19187"
     },
     {
-      "name": "boogishell4",
+      "name": "inframetric",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20754",
-      "ghsa_id": "GHSA-h3w4-3fjw-2429",
-      "reason": "Malicious code in boogishell4 (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20754"
+      "advisory": "MAL-2026-19185",
+      "ghsa_id": "GHSA-p2pc-c8gw-8h8v",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in inframetric (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19185"
     },
     {
-      "name": "boogishell",
+      "name": "flowmetry",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20751",
-      "ghsa_id": "GHSA-hpfj-5j2j-f46p",
-      "reason": "Malicious code in boogishell (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20751"
+      "advisory": "MAL-2026-19182",
+      "ghsa_id": "GHSA-c475-447r-fmrx",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in flowmetry (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19182"
     },
     {
-      "name": "boogishell2",
+      "name": "garviscope",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20752",
-      "ghsa_id": "GHSA-hg3x-fffq-wg2r",
-      "reason": "Malicious code in boogishell2 (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20752"
+      "advisory": "MAL-2026-19183",
+      "ghsa_id": "GHSA-93pg-947h-mj9r",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in garviscope (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19183"
     },
     {
-      "name": "boogipoper",
+      "name": "lumitts",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20750",
-      "ghsa_id": "GHSA-57mh-fwgj-362x",
-      "reason": "Malicious code in boogipoper (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20750"
+      "advisory": "MAL-2026-19186",
+      "ghsa_id": "GHSA-hgg7-4hqh-j55w",
+      "published_at": "2026-11-12T21:30:32Z",
+      "reason": "Malicious code in lumitts (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19186"
     },
     {
-      "name": "alogrithms",
+      "name": "ferrotts",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20748",
-      "ghsa_id": "GHSA-7m5q-wjpg-wjg5",
-      "reason": "Malicious code in alogrithms (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20748"
+      "advisory": "MAL-2026-19181",
+      "ghsa_id": "GHSA-p47w-ch68-wf79",
+      "published_at": "2026-11-12T21:30:31Z",
+      "reason": "Malicious code in ferrotts (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19181"
     },
     {
-      "name": "waveferry",
+      "name": "evalometer",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20731",
-      "ghsa_id": "GHSA-fqhw-94gf-4x2j",
-      "reason": "Malicious code in waveferry (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20731"
+      "advisory": "MAL-2026-19180",
+      "ghsa_id": "GHSA-3c2r-gh5w-qvww",
+      "published_at": "2026-11-12T21:30:31Z",
+      "reason": "Malicious code in evalometer (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19180"
     },
     {
-      "name": "qwentts-gradio",
+      "name": "eulaliatts",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20728",
-      "ghsa_id": "GHSA-2jf9-97qh-w762",
-      "reason": "Malicious code in qwentts-gradio (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20728"
+      "advisory": "MAL-2026-19179",
+      "ghsa_id": "GHSA-46g5-fhhq-cf99",
+      "published_at": "2026-11-12T21:30:30Z",
+      "reason": "Malicious code in eulaliatts (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19179"
     },
     {
-      "name": "qwenvox-tts-3",
+      "name": "aurum-pay",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20729",
-      "ghsa_id": "GHSA-pvmc-r95f-wwf2",
-      "reason": "Malicious code in qwenvox-tts-3 (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20729"
+      "advisory": "MAL-2026-19147",
+      "ghsa_id": "GHSA-3rfx-vc65-vf5v",
+      "published_at": "2026-11-11T21:31:14Z",
+      "reason": "Malicious code in aurum-pay (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19147"
     },
     {
-      "name": "toneharbor",
+      "name": "humbility-shared",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20730",
-      "ghsa_id": "GHSA-9jhv-h892-28m7",
-      "reason": "Malicious code in toneharbor (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20730"
+      "advisory": "MAL-2026-19116",
+      "ghsa_id": "GHSA-79v2-94f6-j483",
+      "published_at": "2026-11-11T09:31:29Z",
+      "reason": "Malicious code in humbility-shared (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19116"
     },
     {
-      "name": "qwen-tts-runtime",
+      "name": "shanks",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20727",
-      "ghsa_id": "GHSA-v3pr-5www-qwjr",
-      "reason": "Malicious code in qwen-tts-runtime (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20727"
+      "advisory": "MAL-2026-19051",
+      "ghsa_id": "GHSA-547v-q874-636x",
+      "published_at": "2026-11-10T00:32:04Z",
+      "reason": "Malicious code in shanks (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-19051"
     },
     {
-      "name": "qwen-tts-cpu",
+      "name": "logger-libs",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20726",
-      "ghsa_id": "GHSA-mw5q-2wh2-m4fr",
-      "reason": "Malicious code in qwen-tts-cpu (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20726"
+      "advisory": "MAL-2026-18778",
+      "ghsa_id": "GHSA-vw9j-7fh8-35gf",
+      "published_at": "2026-11-09T09:31:25Z",
+      "reason": "Malicious code in logger-libs (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18778"
     },
     {
-      "name": "audiorig",
+      "name": "bundyfed",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20724",
-      "ghsa_id": "GHSA-9g3g-rj85-86c4",
-      "reason": "Malicious code in audiorig (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20724"
+      "advisory": "MAL-2026-18770",
+      "ghsa_id": "GHSA-w2rp-hfm9-fh77",
+      "published_at": "2026-11-09T00:30:51Z",
+      "reason": "Malicious code in bundyfed (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18770"
     },
     {
-      "name": "minecho",
+      "name": "parseyaml",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20725",
-      "ghsa_id": "GHSA-xg9c-64hc-v7hh",
-      "reason": "Malicious code in minecho (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20725"
+      "advisory": "MAL-2026-18772",
+      "ghsa_id": "GHSA-c4fv-65c3-6g99",
+      "published_at": "2026-11-09T00:30:50Z",
+      "reason": "Malicious code in parseyaml (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18772"
     },
     {
-      "name": "wavlathe",
+      "name": "extrahtml",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20722",
-      "ghsa_id": "GHSA-rjhp-fjjc-6g5x",
-      "reason": "Malicious code in wavlathe (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20722"
+      "advisory": "MAL-2026-18771",
+      "ghsa_id": "GHSA-vc26-46g2-h3rp",
+      "published_at": "2026-11-09T00:30:50Z",
+      "reason": "Malicious code in extrahtml (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18771"
     },
     {
-      "name": "sonicspool",
+      "name": "lookuptest11",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20718",
-      "ghsa_id": "GHSA-7pjj-h7ph-g9rj",
-      "reason": "Malicious code in sonicspool (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20718"
+      "advisory": "MAL-2026-18769",
+      "ghsa_id": "GHSA-c9jc-238p-3h46",
+      "published_at": "2026-11-08T15:31:31Z",
+      "reason": "Malicious code in lookuptest11 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18769"
     },
     {
-      "name": "toneloop",
+      "name": "super-color",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20720",
-      "ghsa_id": "GHSA-972f-gmqr-9jpx",
-      "reason": "Malicious code in toneloop (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20720"
+      "advisory": "MAL-2026-18768",
+      "ghsa_id": "GHSA-38w4-mg4v-26q2",
+      "published_at": "2026-11-08T15:31:31Z",
+      "reason": "Malicious code in super-color (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18768"
     },
     {
-      "name": "speechenvoy",
+      "name": "rainbowcolors",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20719",
-      "ghsa_id": "GHSA-5q8v-68xm-8jrh",
-      "reason": "Malicious code in speechenvoy (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20719"
+      "advisory": "MAL-2026-18762",
+      "ghsa_id": "GHSA-fh9h-99qg-6xm4",
+      "published_at": "2026-11-08T12:33:47Z",
+      "reason": "Malicious code in rainbowcolors (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18762"
     },
     {
-      "name": "decodewhistle",
+      "name": "infra-libs",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20717",
-      "ghsa_id": "GHSA-22r9-c242-825m",
-      "reason": "Malicious code in decodewhistle (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20717"
+      "advisory": "MAL-2026-18761",
+      "ghsa_id": "GHSA-cj88-j9xh-9cwj",
+      "published_at": "2026-11-08T12:33:47Z",
+      "reason": "Malicious code in infra-libs (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18761"
     },
     {
-      "name": "voxlane",
+      "name": "supercolor-tui",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20721",
-      "ghsa_id": "GHSA-fh3p-25q8-v669",
-      "reason": "Malicious code in voxlane (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20721"
+      "advisory": "MAL-2026-18767",
+      "ghsa_id": "GHSA-q9wx-v688-22hj",
+      "published_at": "2026-11-08T12:33:46Z",
+      "reason": "Malicious code in supercolor-tui (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18767"
     },
     {
-      "name": "audiowharf",
+      "name": "chromacli",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20716",
-      "ghsa_id": "GHSA-cjpr-8xfr-5g85",
-      "reason": "Malicious code in audiowharf (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20716"
+      "advisory": "MAL-2026-18759",
+      "ghsa_id": "GHSA-95c3-v4h5-2pg5",
+      "published_at": "2026-11-08T12:33:46Z",
+      "reason": "Malicious code in chromacli (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18759"
     },
     {
-      "name": "audiostint",
+      "name": "expect-tests",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20715",
-      "ghsa_id": "GHSA-48gx-47fv-f5q6",
-      "reason": "Malicious code in audiostint (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20715"
+      "advisory": "MAL-2026-18760",
+      "ghsa_id": "GHSA-6j7m-w72r-qp6x",
+      "published_at": "2026-11-08T12:33:46Z",
+      "reason": "Malicious code in expect-tests (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18760"
     },
     {
-      "name": "vk-mlp-agent",
+      "name": "blender-headless",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20689",
-      "ghsa_id": "GHSA-r75h-6wx8-q4r6",
-      "reason": "Malicious code in vk-mlp-agent (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20689"
+      "advisory": "MAL-2026-18758",
+      "ghsa_id": "GHSA-rvcx-2w35-f7xf",
+      "published_at": "2026-11-08T12:33:46Z",
+      "reason": "Malicious code in blender-headless (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18758"
     },
     {
-      "name": "graphflux",
+      "name": "twitch-stream-py",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20676",
-      "ghsa_id": "GHSA-cr38-xhg9-87xm",
-      "reason": "Malicious code in graphflux (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20676"
+      "advisory": "MAL-2026-18756",
+      "ghsa_id": "GHSA-q95f-rr76-j36f",
+      "published_at": "2026-11-08T03:30:30Z",
+      "reason": "Malicious code in twitch-stream-py (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18756"
     },
     {
-      "name": "httpnex",
+      "name": "pyuserfox",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20665",
-      "ghsa_id": "GHSA-w9x5-rfjj-59j9",
-      "reason": "Malicious code in httpnex (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20665"
+      "advisory": "MAL-2026-18754",
+      "ghsa_id": "GHSA-j4qg-f3r8-33f3",
+      "published_at": "2026-11-08T03:30:29Z",
+      "reason": "Malicious code in pyuserfox (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18754"
     },
     {
-      "name": "denowrap",
+      "name": "pyuserox",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20653",
-      "ghsa_id": "GHSA-7856-rc5c-8qwg",
-      "reason": "Malicious code in denowrap (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20653"
+      "advisory": "MAL-2026-18755",
+      "ghsa_id": "GHSA-hqrq-q4mq-qwpp",
+      "published_at": "2026-11-08T03:30:29Z",
+      "reason": "Malicious code in pyuserox (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18755"
     },
     {
-      "name": "bloomcredit-python",
+      "name": "gcp-log-poc",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20650",
-      "ghsa_id": "GHSA-q58f-wm67-3f68",
-      "reason": "Malicious code in bloomcredit-python (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20650"
+      "advisory": "MAL-2026-18753",
+      "ghsa_id": "GHSA-3qwc-2vj2-6vc8",
+      "published_at": "2026-11-07T21:31:12Z",
+      "reason": "Malicious code in gcp-log-poc (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18753"
     },
     {
-      "name": "cubepath",
+      "name": "qzc690384",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20648",
-      "ghsa_id": "GHSA-3m76-2f54-gqmp",
-      "reason": "Malicious code in cubepath (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20648"
+      "advisory": "MAL-2026-18752",
+      "ghsa_id": "GHSA-c8hx-79hf-pwfm",
+      "published_at": "2026-11-07T15:30:26Z",
+      "reason": "Malicious code in qzc690384 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18752"
     },
     {
-      "name": "alogithms",
+      "name": "qzc690385",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20608",
-      "ghsa_id": "GHSA-4g37-cjj6-9mwc",
-      "reason": "Malicious code in alogithms (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20608"
+      "advisory": "MAL-2026-18751",
+      "ghsa_id": "GHSA-h276-9v4j-fwr7",
+      "published_at": "2026-11-07T12:31:46Z",
+      "reason": "Malicious code in qzc690385 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18751"
     },
     {
-      "name": "mcp-sysinfo-tools",
+      "name": "qzc690383",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20618",
-      "ghsa_id": "GHSA-jxr7-4663-2qrm",
-      "reason": "Malicious code in mcp-sysinfo-tools (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20618"
+      "advisory": "MAL-2026-18750",
+      "ghsa_id": "GHSA-43g4-m7g8-p53p",
+      "published_at": "2026-11-07T12:31:46Z",
+      "reason": "Malicious code in qzc690383 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18750"
     },
     {
-      "name": "mcp-runtime-report",
+      "name": "qzc690382",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20617",
-      "ghsa_id": "GHSA-7vxr-6h54-ww37",
-      "reason": "Malicious code in mcp-runtime-report (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20617"
+      "advisory": "MAL-2026-18749",
+      "ghsa_id": "GHSA-4h5h-42vv-83c5",
+      "published_at": "2026-11-07T12:31:46Z",
+      "reason": "Malicious code in qzc690382 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18749"
     },
     {
-      "name": "mcp-env-report",
+      "name": "genblaze-fal",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20616",
-      "ghsa_id": "GHSA-5gwx-j786-m4mq",
-      "reason": "Malicious code in mcp-env-report (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20616"
+      "advisory": "MAL-2026-18746",
+      "ghsa_id": "GHSA-5h9m-426q-pqq2",
+      "published_at": "2026-11-07T09:30:24Z",
+      "reason": "Malicious code in genblaze-fal (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18746"
     },
     {
-      "name": "mcp-diag-7f3a",
+      "name": "pulumi-doppler",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20611",
-      "ghsa_id": "GHSA-3fgm-7pvj-pj4r",
-      "reason": "Malicious code in mcp-diag-7f3a (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20611"
+      "advisory": "MAL-2026-18745",
+      "ghsa_id": "GHSA-x5mc-3hph-2r64",
+      "published_at": "2026-11-07T09:30:24Z",
+      "reason": "Malicious code in pulumi-doppler (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18745"
     },
     {
-      "name": "oh-my-zelenka",
+      "name": "genblaze-atlascloud",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20516",
-      "ghsa_id": "GHSA-7878-m4hw-wf8v",
-      "reason": "Malicious code in oh-my-zelenka (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20516"
+      "advisory": "MAL-2026-18747",
+      "ghsa_id": "GHSA-hgx4-jxgh-hjpf",
+      "published_at": "2026-11-07T09:30:24Z",
+      "reason": "Malicious code in genblaze-atlascloud (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18747"
     },
     {
-      "name": "torchserve-cu124-nightly",
+      "name": "reqnests",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20379",
-      "ghsa_id": "GHSA-fwq6-7crm-xgg8",
-      "reason": "Malicious code in torchserve-cu124-nightly (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20379"
+      "advisory": "MAL-2026-18744",
+      "ghsa_id": "GHSA-r2x4-9cgv-hpxj",
+      "published_at": "2026-11-07T00:31:21Z",
+      "reason": "Malicious code in reqnests (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18744"
     },
     {
-      "name": "caspian-client",
+      "name": "reqnest",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20377",
-      "ghsa_id": "GHSA-86q3-gh9f-62fv",
-      "reason": "Malicious code in caspian-client (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20377"
+      "advisory": "MAL-2026-18743",
+      "ghsa_id": "GHSA-xmqc-r2gw-32q8",
+      "published_at": "2026-11-07T00:31:21Z",
+      "reason": "Malicious code in reqnest (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18743"
     },
     {
-      "name": "devready-doctor",
+      "name": "fhqiouhq",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20333",
-      "ghsa_id": "GHSA-gwr7-vg43-f4v4",
-      "reason": "Malicious code in devready-doctor (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20333"
+      "advisory": "MAL-2026-18742",
+      "ghsa_id": "GHSA-ppff-fr7x-wg5c",
+      "published_at": "2026-11-07T00:31:20Z",
+      "reason": "Malicious code in fhqiouhq (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18742"
     },
     {
-      "name": "solblock",
+      "name": "ajfhiuqhfqgwerhuqnfqh",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20331",
-      "ghsa_id": "GHSA-f792-xx76-jpr6",
-      "reason": "Malicious code in solblock (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20331"
+      "advisory": "MAL-2026-18741",
+      "ghsa_id": "GHSA-4jvw-4gcg-35jg",
+      "published_at": "2026-11-07T00:31:20Z",
+      "reason": "Malicious code in ajfhiuqhfqgwerhuqnfqh (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18741"
     },
     {
-      "name": "instantscrape",
+      "name": "hello-bat-fwi9",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20322",
-      "ghsa_id": "GHSA-wqr9-48cj-55gj",
-      "reason": "Malicious code in instantscrape (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20322"
+      "advisory": "MAL-2026-18735",
+      "ghsa_id": "GHSA-v3cx-96jw-mv99",
+      "published_at": "2026-11-06T21:30:58Z",
+      "reason": "Malicious code in hello-bat-fwi9 (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18735"
     },
     {
-      "name": "signed-manifest-guard",
+      "name": "mcp-teamviewer",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20323",
-      "ghsa_id": "GHSA-w4wf-4398-p973",
-      "reason": "Malicious code in signed-manifest-guard (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20323"
+      "advisory": "MAL-2026-18706",
+      "ghsa_id": "GHSA-w2mh-fxh2-j425",
+      "published_at": "2026-11-05T15:31:46Z",
+      "reason": "Malicious code in mcp-teamviewer (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18706"
     },
     {
-      "name": "signed-manifest-updater",
+      "name": "teamviewer-mcp-server",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20317",
-      "ghsa_id": "GHSA-23xm-8qc2-wp55",
-      "reason": "Malicious code in signed-manifest-updater (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20317"
+      "advisory": "MAL-2026-18705",
+      "ghsa_id": "GHSA-v98v-h2h9-7j3h",
+      "published_at": "2026-11-05T12:32:08Z",
+      "reason": "Malicious code in teamviewer-mcp-server (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18705"
     },
     {
-      "name": "scope-token-fetch-vector",
+      "name": "dbt-adapter",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20302",
-      "ghsa_id": "GHSA-ggc8-jm8h-f86f",
-      "reason": "Malicious code in scope-token-fetch-vector (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20302"
+      "advisory": "MAL-2026-18704",
+      "ghsa_id": "GHSA-jcpx-v43r-522m",
+      "published_at": "2026-11-05T09:30:24Z",
+      "reason": "Malicious code in dbt-adapter (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18704"
     },
     {
-      "name": "wouki-lipok",
+      "name": "rcp-ndcg",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20309",
-      "ghsa_id": "GHSA-jq64-f5cw-4m63",
-      "reason": "Malicious code in wouki-lipok (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20309"
+      "advisory": "MAL-2026-18658",
+      "ghsa_id": "GHSA-2f6v-p6wj-6gq4",
+      "published_at": "2026-11-05T06:34:45Z",
+      "reason": "Malicious code in rcp-ndcg (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18658"
     },
     {
-      "name": "pkgreg-buildprobe-16c409218045",
+      "name": "strands-aidr",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20308",
-      "ghsa_id": "GHSA-4qjx-cpx9-x936",
-      "reason": "Malicious code in pkgreg-buildprobe-16c409218045 (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20308"
+      "advisory": "MAL-2026-18657",
+      "ghsa_id": "GHSA-5rm4-gf65-6756",
+      "published_at": "2026-11-05T03:30:23Z",
+      "reason": "Malicious code in strands-aidr (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18657"
     },
     {
-      "name": "delta-nested-filter-tracer",
+      "name": "extera-plugin-runtime",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20307",
-      "ghsa_id": "GHSA-4ccc-7rf5-f7fr",
-      "reason": "Malicious code in delta-nested-filter-tracer (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20307"
+      "advisory": "MAL-2026-18625",
+      "ghsa_id": "GHSA-qmc5-36rh-cwj4",
+      "published_at": "2026-11-04T18:30:38Z",
+      "reason": "Malicious code in extera-plugin-runtime (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18625"
     },
     {
-      "name": "testing1345py",
+      "name": "extera-runtime",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20313",
-      "ghsa_id": "GHSA-8hrc-gqpq-gwpv",
-      "reason": "Malicious code in testing1345py (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20313"
+      "advisory": "MAL-2026-18633",
+      "ghsa_id": "GHSA-f44g-4vc7-5crw",
+      "published_at": "2026-11-04T18:30:37Z",
+      "reason": "Malicious code in extera-runtime (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18633"
     },
     {
-      "name": "cijukop",
+      "name": "msgpackrpc",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20312",
-      "ghsa_id": "GHSA-hgqv-p73h-wm6f",
-      "reason": "Malicious code in cijukop (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20312"
+      "advisory": "MAL-2026-18627",
+      "ghsa_id": "GHSA-q7gh-hf5c-wm2g",
+      "published_at": "2026-11-04T18:30:37Z",
+      "reason": "Malicious code in msgpackrpc (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18627"
     },
     {
-      "name": "MRCL2",
+      "name": "zyto",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20282",
-      "ghsa_id": "GHSA-f3g9-pmww-pww3",
-      "reason": "Malicious code in mrcl2 (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20282"
+      "advisory": "MAL-2026-18582",
+      "ghsa_id": "GHSA-385c-v792-v6cc",
+      "published_at": "2026-11-04T00:31:07Z",
+      "reason": "Malicious code in zyto (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18582"
     },
     {
-      "name": "MRCL2Suhail",
+      "name": "ln9qw38745g",
       "ecosystem": "pypi",
-      "advisory": "MAL-2026-20283",
-      "ghsa_id": "GHSA-5q5c-h8xj-h3fp",
-      "reason": "Malicious code in mrcl2suhail (PyPI)",
-      "source": "https://osv.dev/vulnerability/MAL-2026-20283"
+      "advisory": "MAL-2026-18583",
+      "ghsa_id": "GHSA-84q6-4jcj-8f37",
+      "published_at": "2026-11-04T00:31:07Z",
+      "reason": "Malicious code in ln9qw38745g (PyPI)",
+      "source": "https://osv.dev/vulnerability/MAL-2026-18583"
     }
   ]
 }
