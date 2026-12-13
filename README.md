@@ -15,6 +15,8 @@
 
 Nothing reaches production unless it is built by a trusted pipeline, signed with a verifiable identity, accompanied by provenance and an SBOM, and proven clean by policy, with a tamper-evident record of why every decision was made.
 
+> **Dependency Risk Scorer Benchmark Summary (Heuristics First)**: Evaluated on 100 independent samples (`60` real post-snapshot malware package names strictly absent from `risk-scorer/data/osv_malicious_snapshot.json` + `40` independent clean packages with `0` allowlist overlap -> [`bench/results/public-advisory-eval.json`](bench/results/public-advisory-eval.json)): **Heuristics Only** achieved **Precision `0.0000` / Recall `0.0000`** (`TP=0, TN=40, FP=0, FN=60`), proving name-only heuristics without install scripts miss arbitrary non-typosquat malware names while incurring `0/40` false positives. Separately, bundled OSV `MAL-*` lookup achieved `0/60` on post-snapshot zero-days (`0` overlap) and `200/200` on historical in-snapshot advisories, and heuristics scored `1.0000 / 1.0000` on the handcrafted synthetic typosquat + AST install-script corpus ([`bench/results/risk-scorer-eval.json`](bench/results/risk-scorer-eval.json)).
+
 ## Problem
 
 Modern software supply chain attacks target continuous integration, dependencies, and release infrastructure rather than traditional network perimeters. Attack vectors observed in major industry breaches include:
@@ -255,13 +257,14 @@ The Dependency Risk Scorer combines two distinct capabilities: **heuristic risk 
 | **Malicious Install-Time Script** | Heuristic (AST) | +50 to +100 pts | Static AST inspection for exfiltration, network sockets, process spawn, or high-entropy obfuscated payloads |
 | **Dependency Confusion** | Heuristic | +40 to +50 pts | Internal naming prefixes paired with inflated version anomalies (`>=90.x`) |
 
-**Empirical Evaluation Results (Every Corpus & Capability Reported Separately)**:
-- **1. Synthetic Typosquat & Script Corpus (`risk-scorer/eval/corpus.json` -> `bench/results/risk-scorer-eval.json`, 35 samples: 13 malicious, 22 clean)**:
-  - **Precision: `1.0000`, Recall: `1.0000`, F1: `1.0000`** (`TP=13, TN=22, FP=0, FN=0`). Note: valid *only* for this synthetic typosquat + install-script corpus (not general malware discovery).
-- **2. Independent Public Advisory Corpus — Heuristics Only (`risk-scorer/eval/public_advisory_corpus.json` -> `bench/results/public-advisory-eval.json`, 100 samples: 60 GitHub/OSV malware package names + 40 clean PyPI RSS / mid-catalog npm packages with `0` overlap against `top_packages.json`)**:
-  - **Precision: `0.0000`, Recall: `0.0000`** (`TP=0, TN=40, FP=0, FN=60`). Demonstrates that name-only typosquat/confusion heuristics without install scripts do not catch arbitrary non-typosquat malware names, and that clean packages outside `top_packages.json` incurred `0/40` false positives.
-- **3. Independent Public Advisory Corpus — Bundled OSV `MAL-*` Snapshot Lookup Only (`risk-scorer/data/osv_malicious_snapshot.json` -> `bench/results/public-advisory-eval.json`, `osv_snapshot_lookup`, 200 OSV `MAL-*` entries evaluated on the same 100-package corpus)**:
-  - **Lookup Match Rate (Recall): `1.0000`, False-Flag Rate: `0.0000`** (`TP=60, TN=40, FP=0, FN=0`). Reported separately from heuristics as deterministic advisory-feed lookup.
+**Empirical Evaluation Results (Leading with Heuristics; Lookup & Synthetic Corpora Reported Separately)**:
+- **1. Heuristic Detector Only on Independent Post-Snapshot Advisories (`risk-scorer/eval/public_advisory_corpus.json` -> `bench/results/public-advisory-eval.json`, `heuristics_only`, 100 samples: 60 malicious GitHub/OSV advisories published strictly after the snapshot cutoff with `0 / 60` snapshot overlap + 40 independent clean PyPI RSS / mid-catalog npm packages with `0 / 40` overlap against `top_packages.json`)**:
+  - **TP=`0`, TN=`40`, FP=`0`, FN=`60` | Precision: `0.0000`, Recall: `0.0000`**. Name-only typosquatting and dependency-confusion heuristics do not detect arbitrary non-typosquat malware names when install scripts are unavailable, and clean packages outside the detector's `top_packages.json` allowlist incurred `0 / 40` false positives.
+- **2. Bundled OSV `MAL-*` Snapshot Lookup Only (`risk-scorer/data/osv_malicious_snapshot.json` -> `bench/results/public-advisory-eval.json`, 200 historical OSV `MAL-*` entries)**:
+  - **On Post-Snapshot Test Set (`osv_snapshot_lookup_post_snapshot`, `0 / 60` overlap)**: **TP=`0`, TN=`40`, FP=`0`, FN=`60`, Recall: `0.0000`** — confirming zero test-set leakage into the snapshot and showing that static advisory lookup requires feed updates to catch newly published malware.
+  - **On Historical In-Snapshot Coverage (`historical_snapshot_lookup_coverage`, 200 historical `MAL-*` entries + 40 clean)**: **TP=`200`, TN=`40`, FP=`0`, FN=`0`, Recall: `1.0000`** (deterministic advisory-feed matching, not general zero-day detection).
+- **3. Synthetic Typosquat & Install-Script Corpus (`risk-scorer/eval/corpus.json` -> `bench/results/risk-scorer-eval.json`, 35 handcrafted samples: 13 malicious, 22 clean)**:
+  - **TP=`13`, TN=`22`, FP=`0`, FN=`0` | Precision: `1.0000`, Recall: `1.0000`, F1: `1.0000`**. Valid *only* for this synthetic typosquat + AST install-script test suite.
 
 ## STRIDE Threat Model Mapping
 
@@ -301,36 +304,34 @@ aegischain ledger verify bench/results/ledger.jsonl
 
 ## Verifying Releases
 
-Every official AegisChain release carries SLSA Build Level 3 provenance and Sigstore keyless signatures. Anyone can independently verify release artifacts using the commands below:
+Official AegisChain releases (`v*.*.*`) carry SLSA Build Level 3 provenance (`multiple.intoto.jsonl`) and Sigstore keyless signature bundles (`.bundle`) downloadable directly from the [GitHub Releases](https://github.com/BYTEGUARDIAN14/AEGISCHAIN/releases) page:
 
-### Verify Binary Artifacts
+### Verify Binary & CycloneDX SBOM Bundles
 ```bash
+VERSION="v1.0.0"
+BASE_URL="https://github.com/BYTEGUARDIAN14/AEGISCHAIN/releases/download/${VERSION}"
+curl -fsSLO "${BASE_URL}/aegischain-linux-amd64"
+curl -fsSLO "${BASE_URL}/aegischain-linux-amd64.bundle"
+
 cosign verify-blob \
   --bundle "aegischain-linux-amd64.bundle" \
-  --certificate-identity-regexp "^https://github.com/BYTEGUARDIAN14/aegischain/.github/workflows/.*" \
+  --certificate-identity "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/release-slsa3.yml@refs/tags/${VERSION}" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   aegischain-linux-amd64
 ```
 
 ### Verify SLSA Build Level 3 Provenance
 ```bash
+curl -fsSLO "${BASE_URL}/multiple.intoto.jsonl"
 slsa-verifier verify-artifact \
-  --provenance-path "attestation.intoto.jsonl" \
-  --source-uri "github.com/BYTEGUARDIAN14/aegischain" \
-  --source-tag "v1.0.0" \
+  --provenance-path "multiple.intoto.jsonl" \
+  --source-uri "github.com/BYTEGUARDIAN14/AEGISCHAIN" \
+  --source-tag "${VERSION}" \
   --builder-id "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@refs/tags/v2.0.0" \
   aegischain-linux-amd64
 ```
 
-### Verify Container Images
-```bash
-cosign verify \
-  --certificate-identity-regexp "^https://github.com/BYTEGUARDIAN14/aegischain/.github/workflows/.*" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  mohamed1410/aegischain-admission-webhook@sha256:52242b9363649daf33fecab71ff1a41988547a97a966b5b127ca91c186d3023b
-```
-
-For complete verification procedures, consult [docs/verification.md](docs/verification.md).
+For complete release-asset-only verification commands (including `v0.1.0` `multiple.intoto.jsonl`), consult [docs/verification.md](docs/verification.md).
 
 ## Non-Negotiable Engineering Principles
 

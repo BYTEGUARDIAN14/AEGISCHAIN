@@ -13,7 +13,7 @@ jobs:
     name: Build Reproducible Release Binaries
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
     outputs:
       hashes: ${{ steps.hash.outputs.hashes }}
@@ -71,6 +71,21 @@ jobs:
         with:
           name: release-binaries
           path: dist/
+
+      - name: Upload Release Assets on Tag Push
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@01570a1f39cb168c169c802e3bceb9e93fb10974 # v2.2.1
+        with:
+          files: |
+            dist/aegischain-linux-amd64
+            dist/aegischain-linux-amd64.bundle
+            dist/aegischain-linux-arm64
+            dist/aegischain-linux-arm64.bundle
+            dist/aegischain-windows-amd64.exe
+            dist/aegischain-windows-amd64.exe.bundle
+            dist/aegischain-cyclonedx.json
+            dist/aegischain-cyclonedx.json.bundle
+            checksums.txt
 
   # Generate SLSA Build Level 3 Provenance using the official SLSA generic generator
   provenance:

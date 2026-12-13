@@ -1,144 +1,122 @@
 # AegisChain Release Verification Guide
 
-This guide provides copy-paste verification commands allowing any operator, platform security engineer, or auditor to cryptographically verify the authenticity, SLSA Build Level 3 provenance, and software bill of materials (SBOM) of official AegisChain releases.
+Every command in this guide runs **exclusively from assets published on the GitHub Release page** (`https://github.com/BYTEGUARDIAN14/AEGISCHAIN/releases`), with no git clone or repository-local files required.
 
 ---
 
 ## 1. Trust Anchors
 
-Official release artifacts are signed using Sigstore keyless workflow identity anchored to GitHub Actions OIDC:
+Official AegisChain release assets are signed with Sigstore keyless OIDC identity and attested by the SLSA Build Level 3 generic generator:
 
 | Attribute | Expected Value |
 |---|---|
+| **GitHub Repository** | `BYTEGUARDIAN14/AEGISCHAIN` |
 | **OIDC Issuer** | `https://token.actions.githubusercontent.com` |
-| **Certificate Identity** | `https://github.com/BYTEGUARDIAN14/aegischain/.github/workflows/release-slsa3.yml@refs/tags/v*` |
+| **Cosign Certificate Identity** | `https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/release-slsa3.yml@refs/tags/${VERSION}` |
 | **SLSA Builder ID** | `https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@refs/tags/v2.0.0` |
-| **Source Repository** | `https://github.com/BYTEGUARDIAN14/aegischain` |
+
+> **Release Asset Inventory Note**: `.github/workflows/release-slsa3.yml` publishes `aegischain-linux-amd64`, `aegischain-linux-arm64`, `aegischain-windows-amd64.exe`, `aegischain-cyclonedx.json`, their `.bundle` Sigstore bundles, `checksums.txt`, and `multiple.intoto.jsonl` directly to the GitHub Release page for tagged releases (`v*.*.*`). *(Note: `v0.1.0` predates attaching binary `.bundle` assets directly to the release page and carries `multiple.intoto.jsonl` on its Release page plus `release-binaries` workflow run artifacts.)*
 
 ---
 
-## 2. Verifying Release Binaries
+## 2. Download GitHub Release Page Assets
 
-### Step 2.1: Download Release Artifacts
-Download the binary, cryptographic bundle, and provenance attestation from GitHub Releases:
+Set `VERSION` to the release tag you are verifying (for example `v0.1.1` or `v1.0.0`):
 
 ```bash
 VERSION="v1.0.0"
-curl -sLO "https://github.com/BYTEGUARDIAN14/aegischain/releases/download/${VERSION}/aegischain-linux-amd64"
-curl -sLO "https://github.com/BYTEGUARDIAN14/aegischain/releases/download/${VERSION}/aegischain-linux-amd64.bundle"
-curl -sLO "https://github.com/BYTEGUARDIAN14/aegischain/releases/download/${VERSION}/attestation.intoto.jsonl"
+BASE_URL="https://github.com/BYTEGUARDIAN14/AEGISCHAIN/releases/download/${VERSION}"
+
+curl -fsSLO "${BASE_URL}/aegischain-linux-amd64"
+curl -fsSLO "${BASE_URL}/aegischain-linux-amd64.bundle"
+curl -fsSLO "${BASE_URL}/aegischain-cyclonedx.json"
+curl -fsSLO "${BASE_URL}/aegischain-cyclonedx.json.bundle"
+curl -fsSLO "${BASE_URL}/checksums.txt"
+curl -fsSLO "${BASE_URL}/multiple.intoto.jsonl"
 ```
 
-### Step 2.2: Verify Cryptographic Signature with Cosign
-Verify the binary using Cosign with strict identity enforcement:
+---
+
+## 3. Verify SHA-256 Checksums
+
+Verify binary and SBOM checksums against the published `checksums.txt` asset:
+
+```bash
+sha256sum -c checksums.txt --ignore-missing
+```
+
+---
+
+## 4. Verify Sigstore Keyless Signature & Transparency Bundle
+
+Verify the downloaded binary and CycloneDX SBOM directly from their `.bundle` assets downloaded from the GitHub Release page:
 
 ```bash
 cosign verify-blob \
   --bundle "aegischain-linux-amd64.bundle" \
-  --certificate-identity-regexp "^https://github.com/BYTEGUARDIAN14/aegischain/.github/workflows/.*" \
+  --certificate-identity "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/release-slsa3.yml@refs/tags/${VERSION}" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   aegischain-linux-amd64
 ```
 
-Expected output:
-```text
-Verified OK
-Certificate subject: https://github.com/BYTEGUARDIAN14/aegischain/.github/workflows/release-slsa3.yml@refs/tags/v1.0.0
-Certificate issuer: https://token.actions.githubusercontent.com
+Verify the CycloneDX SBOM asset using its `.bundle`:
+
+```bash
+cosign verify-blob \
+  --bundle "aegischain-cyclonedx.json.bundle" \
+  --certificate-identity "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/release-slsa3.yml@refs/tags/${VERSION}" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+  aegischain-cyclonedx.json
 ```
 
-### Step 2.3: Verify SLSA Build Level 3 Provenance
-Verify that the binary was built by the isolated SLSA generator from the exact tagged commit:
+Expected output for each asset:
+```text
+Verified OK
+```
+
+---
+
+## 5. Verify SLSA Build Level 3 Provenance (`multiple.intoto.jsonl`)
+
+Verify that the downloaded binaries and CycloneDX SBOM match the cryptographic subjects in the `multiple.intoto.jsonl` release asset and were built from the exact source tag by the SLSA Level 3 generator:
 
 ```bash
 slsa-verifier verify-artifact \
-  --provenance-path "attestation.intoto.jsonl" \
-  --source-uri "github.com/BYTEGUARDIAN14/aegischain" \
+  --provenance-path "multiple.intoto.jsonl" \
+  --source-uri "github.com/BYTEGUARDIAN14/AEGISCHAIN" \
   --source-tag "${VERSION}" \
+  --builder-id "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@refs/tags/v2.0.0" \
+  aegischain-linux-amd64 aegischain-cyclonedx.json
+```
+
+Expected output:
+```text
+Verified signature against tlog entry index ...
+Verified build using builder "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@refs/tags/v2.0.0" at commit ...
+PASSED: SLSA verification passed
+```
+
+### Verifying `v0.1.0` SLSA Provenance Subject Hashes
+
+For `v0.1.0`, `multiple.intoto.jsonl` is published directly at `https://github.com/BYTEGUARDIAN14/AEGISCHAIN/releases/download/v0.1.0/multiple.intoto.jsonl`. After downloading the `aegischain-linux-amd64` binary from the `v0.1.0` run artifacts (or verifying a locally downloaded copy), verify it solely with `multiple.intoto.jsonl`:
+
+```bash
+curl -fsSLO "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/releases/download/v0.1.0/multiple.intoto.jsonl"
+slsa-verifier verify-artifact \
+  --provenance-path "multiple.intoto.jsonl" \
+  --source-uri "github.com/BYTEGUARDIAN14/AEGISCHAIN" \
+  --source-tag "v0.1.0" \
   --builder-id "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@refs/tags/v2.0.0" \
   aegischain-linux-amd64
 ```
 
-Expected output:
-```text
-PASSED: Verified SLSA provenance
-  Source: github.com/BYTEGUARDIAN14/aegischain
-  Tag: v1.0.0
-  Builder: https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@refs/tags/v2.0.0
-```
-
 ---
 
-## 3. Verifying Container Images
+## 6. Inspecting Reproducible Binary Decision Ledgers
 
-### Step 3.1: Verify Image Signature
-Verify the admission webhook and trust engine container images published to Docker Hub (`mohamed1410/aegischain-*`):
-
-```bash
-IMAGE="mohamed1410/aegischain-admission-webhook@sha256:52242b9363649daf33fecab71ff1a41988547a97a966b5b127ca91c186d3023b"
-
-cosign verify \
-  --certificate-identity-regexp "^https://github.com/BYTEGUARDIAN14/aegischain/.github/workflows/.*" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  "${IMAGE}"
-```
-
-### Step 3.2: Verify In-Toto Attestations
-
-#### Verify SLSA Provenance Attestation
-```bash
-cosign verify-attestation \
-  --type "https://slsa.dev/provenance/v1" \
-  --certificate-identity-regexp "^https://github.com/BYTEGUARDIAN14/aegischain/.*" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  "${IMAGE}"
-```
-
-#### Verify CycloneDX Software Bill of Materials (SBOM)
-```bash
-cosign verify-attestation \
-  --type "https://cyclonedx.org/schema" \
-  --certificate-identity-regexp "^https://github.com/BYTEGUARDIAN14/aegischain/.*" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  "${IMAGE}"
-```
-
-#### Verify Vulnerability Scan and OpenVEX
-```bash
-cosign verify-attestation \
-  --type "https://openvex.dev/ns/v0.2.0" \
-  --certificate-identity-regexp "^https://github.com/BYTEGUARDIAN14/aegischain/.*" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  "${IMAGE}"
-```
-
----
-
-## 4. Air-Gapped Key-Based Verification (Secondary Mode)
-
-For air-gapped environments disconnected from public Rekor and Fulcio, AegisChain release assets can be verified using the platform's public key:
+Once `aegischain-linux-amd64` has been cryptographically verified above, inspect exported admission decision ledgers offline:
 
 ```bash
-cosign verify-blob \
-  --key deploy/keys/cosign.pub \
-  --signature aegischain-linux-amd64.sig \
-  aegischain-linux-amd64
-```
-
----
-
-## 5. Verifying Decision Ledger Cryptographic Integrity
-
-To independently audit the append-only decision ledger in a cluster or offline backup:
-
-```bash
-aegischain ledger verify --ledger /var/log/aegischain/ledger.jsonl
-```
-
-Expected output:
-```text
-Cryptographic hash chain validated successfully across N decision records.
-Genesis Hash: 0000000000000000000000000000000000000000000000000000000000000000
-Merkle Head Hash: a89f...
-Integrity: PASS (Zero modifications or deletions detected)
+chmod +x aegischain-linux-amd64
+./aegischain-linux-amd64 ledger verify --ledger ledger.jsonl
 ```
