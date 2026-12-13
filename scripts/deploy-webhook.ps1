@@ -130,8 +130,10 @@ metadata:
 spec:
   mode: enforce
   requireSignatures: true
+  allowedIssuers:
+    - "https://token.actions.githubusercontent.com"
   allowedIdentities:
-    - "^https://github.com/BYTEGUARDIAN14/.*"
+    - '^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/(reusable-secure-pipeline|sample-app-release)\.yml@refs/heads/main$'
   requireProvenance: true
   trustedBuilders:
     - "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0"

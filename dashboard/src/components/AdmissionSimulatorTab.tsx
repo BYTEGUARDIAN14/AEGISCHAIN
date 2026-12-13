@@ -1,21 +1,48 @@
-import { 
-  CheckCircle2, 
-  XCircle, 
-  AlertTriangle, 
-  Lock, 
-  Play, 
-  RefreshCw 
-} from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle2, Code2, Play, RefreshCw, XCircle } from 'lucide-react';
+import { type SimPreset, buildOpaInputForPreset } from '../types';
+
+export interface SimRuleOut {
+  name: string;
+  status: 'pass' | 'fail';
+  desc: string;
+  remediation?: string;
+}
+
+export interface SimEvalResult {
+  verdict: 'allow' | 'deny';
+  auditWarning?: boolean;
+  source: 'live-opa-api' | 'client-simulation';
+  score: number;
+  latency: string;
+  certificateId: string;
+  failedRule?: string;
+  reason?: string;
+  remediation?: string;
+  rules: SimRuleOut[];
+}
 
 interface AdmissionSimulatorTabProps {
-  simPreset: 'clean' | 'tampered-layer' | 'unsigned' | 'typosquat' | 'cve-vex' | 'expired-exemption';
-  onPresetChange: (p: 'clean' | 'tampered-layer' | 'unsigned' | 'typosquat' | 'cve-vex' | 'expired-exemption') => void;
+  simPreset: SimPreset;
+  onPresetChange: (p: SimPreset) => void;
   simNamespace: 'prod' | 'staging';
   onNamespaceChange: (n: 'prod' | 'staging') => void;
   simulating: boolean;
-  simResult: any | null;
+  simResult: SimEvalResult | null;
   onRunSimulation: () => void;
 }
+
+const PRESETS: { id: string; key: SimPreset; label: string }[] = [
+  { id: 'preset-clean', key: 'clean', label: 'Clean SLSA L3 (sample-app:v1.0.0)' },
+  { id: 'preset-unsigned', key: 'unsigned', label: 'Unsigned Image (signature_required)' },
+  { id: 'preset-missing-vuln', key: 'missing-vuln', label: 'No Vuln Scan (vuln_scan_missing)' },
+  { id: 'preset-vex-affected', key: 'vex-affected', label: 'OpenVEX "affected" (vulnerability_vex_not_waived)' },
+  { id: 'preset-tampered', key: 'tampered-layer', label: 'Subject Mismatch (provenance_required)' },
+  { id: 'preset-typosquat', key: 'typosquat', label: 'Typosquat crossenv (dependency_risk_gate)' },
+  { id: 'preset-stale', key: 'stale-build', label: '45d Stale Build (build_too_old)' },
+  { id: 'preset-rollback', key: 'rollback', label: 'Downgrade Replay (rollback_detected)' },
+  { id: 'preset-vex', key: 'cve-vex', label: 'CISA KEV + Signed OpenVEX (allow)' },
+];
 
 export const AdmissionSimulatorTab = ({
   simPreset,
@@ -26,167 +53,183 @@ export const AdmissionSimulatorTab = ({
   simResult,
   onRunSimulation,
 }: AdmissionSimulatorTabProps) => {
+  const [showInputJson, setShowInputJson] = useState(false);
+  const previewInput = buildOpaInputForPreset(simPreset, simNamespace);
+
   return (
-    <main className="space-y-6" id="view-simulator">
-      <section className="glass-panel" style={{ padding: '24px' }}>
-        <div style={{ marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
-            Interactive Admission Simulator & Policy Sandbox
-          </h2>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Simulate validating admission webhook reviews against the embedded OPA Rego v1 trust engine
-          </p>
-        </div>
-
-        {/* Presets */}
-        <div style={{ marginBottom: '16px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
-            Select Test Scenario Preset:
-          </span>
-          <div className="preset-chips">
-            <button 
-              id="preset-clean"
-              className={`chip-btn ${simPreset === 'clean' ? 'active' : ''}`}
-              onClick={() => onPresetChange('clean')}
-            >
-              <CheckCircle2 size={12} className="text-emerald-400" /> Clean SLSA L3 Artifact (sample-app:v1.0.0)
-            </button>
-            <button 
-              id="preset-tampered"
-              className={`chip-btn ${simPreset === 'tampered-layer' ? 'active' : ''}`}
-              onClick={() => onPresetChange('tampered-layer')}
-            >
-              <XCircle size={12} className="text-rose-400" /> Scenario 03: Tampered Image Layer
-            </button>
-            <button 
-              id="preset-unsigned"
-              className={`chip-btn ${simPreset === 'unsigned' ? 'active' : ''}`}
-              onClick={() => onPresetChange('unsigned')}
-            >
-              <XCircle size={12} className="text-rose-400" /> Scenario 02: Unsigned Image
-            </button>
-            <button 
-              id="preset-typosquat"
-              className={`chip-btn ${simPreset === 'typosquat' ? 'active' : ''}`}
-              onClick={() => onPresetChange('typosquat')}
-            >
-              <AlertTriangle size={12} className="text-amber-400" /> Scenario 09: Malicious Typosquat (crossenv)
-            </button>
-            <button 
-              id="preset-vex"
-              className={`chip-btn ${simPreset === 'cve-vex' ? 'active' : ''}`}
-              onClick={() => onPresetChange('cve-vex')}
-            >
-              <Lock size={12} className="text-cyan-400" /> Scenario 04: CISA KEV + Signed OpenVEX Waiver
-            </button>
-            <button 
-              id="preset-expired"
-              className={`chip-btn ${simPreset === 'expired-exemption' ? 'active' : ''}`}
-              onClick={() => onPresetChange('expired-exemption')}
-            >
-              <AlertTriangle size={12} className="text-rose-400" /> Scenario 07: Expired Policy Exemption
-            </button>
-          </div>
-        </div>
-
-        {/* Target Options */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+    <main style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} id="view-simulator">
+      <section className="panel">
+        <div className="panel-header">
           <div>
-            <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
-              Target Kubernetes Namespace:
-            </label>
-            <select 
-              value={simNamespace}
-              onChange={(e: any) => onNamespaceChange(e.target.value)}
-              style={{ width: '100%', background: 'rgba(14, 19, 32, 0.9)', color: 'var(--text-primary)', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '12px', fontSize: '13px', outline: 'none' }}
-            >
-              <option value="prod">prod (Mode: Enforce, Fail-Closed)</option>
-              <option value="staging">staging (Mode: Audit, Observable)</option>
-            </select>
+            <h2 className="panel-title">Interactive Admission Simulator &amp; Policy Sandbox</h2>
+            <p className="panel-subtitle">
+              Evaluates real OPA Rego v1 policy bundles via POST /api/v1/evaluate when connected (or local deterministic mirror when offline)
+            </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-            <button 
+          <button
+            className="btn btn-sm"
+            onClick={() => setShowInputJson((v) => !v)}
+          >
+            <Code2 size={13} />
+            <span>{showInputJson ? 'Hide opaInput JSON' : 'Inspect opaInput JSON'}</span>
+          </button>
+        </div>
+
+        <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
+              Scenario Preset
+            </div>
+            <div className="chip-list">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.key}
+                  id={p.id}
+                  className={`chip ${simPreset === p.key ? 'active' : ''}`}
+                  onClick={() => onPresetChange(p.key)}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+            <div style={{ flex: '1 1 260px' }}>
+              <label
+                htmlFor="sim-namespace-select"
+                style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}
+              >
+                Target Namespace TrustPolicy
+              </label>
+              <select
+                id="sim-namespace-select"
+                value={simNamespace}
+                onChange={(e) => onNamespaceChange(e.target.value as 'prod' | 'staging')}
+                className="select"
+                style={{ width: '100%' }}
+              >
+                <option value="prod">prod (mode: enforce, fail-closed)</option>
+                <option value="staging">staging (mode: audit, warning on violation)</option>
+              </select>
+            </div>
+
+            <button
               id="btn-run-simulation"
-              className="btn-primary" 
+              className="btn btn-accent"
               onClick={onRunSimulation}
               disabled={simulating}
-              style={{ width: '100%', justifyContent: 'center' }}
+              style={{ minWidth: '230px' }}
             >
               {simulating ? (
                 <>
-                  <RefreshCw size={16} className="animate-spin" /> Evaluating Rego Policies...
+                  <RefreshCw size={14} /> Evaluating OPA Rego v1...
                 </>
               ) : (
                 <>
-                  <Play size={16} /> Execute Admission Evaluation
+                  <Play size={14} /> Execute Policy Evaluation
                 </>
               )}
             </button>
           </div>
-        </div>
 
-        {/* Simulation Results Output */}
-        {simResult && (
-          <div style={{ marginTop: '24px', padding: '24px', borderRadius: '14px', background: 'rgba(10, 16, 28, 0.95)', border: simResult.verdict === 'allow' ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(244, 63, 94, 0.4)', boxShadow: 'var(--shadow-lg)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
-              <div>
-                <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-                  ADMISSION CERTIFICATE: {simResult.certificateId} &bull; EVALUATION TIME: {simResult.latency}
-                </span>
-                <h3 style={{ fontSize: '20px', fontWeight: '800', fontFamily: 'var(--font-display)', color: simResult.verdict === 'allow' ? '#34d399' : '#fb7185', marginTop: '2px' }}>
-                  {simResult.verdict === 'allow'
-                    ? (simResult.auditWarning ? 'ADMISSION PERMITTED (AUDIT WARNING)' : 'ADMISSION PERMITTED (ALLOW)')
-                    : 'ADMISSION BLOCKED (DENY)'}
-                </h3>
+          {showInputJson && (
+            <div>
+              <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                Input Document Sent to package aegischain.trust
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Trust Score</div>
-                  <div style={{ fontSize: '24px', fontWeight: '800', fontFamily: 'var(--font-display)', color: simResult.score >= 70 ? '#34d399' : '#fb7185' }}>
-                    {simResult.score} <span style={{ fontSize: '13px', fontWeight: 'normal', color: 'var(--text-muted)' }}>/ 100</span>
-                  </div>
-                </div>
+              <pre className="code-well" style={{ maxHeight: '260px' }}>
+                {JSON.stringify(previewInput, null, 2)}
+              </pre>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {simResult && (
+        <section className="panel">
+          <div className="panel-header">
+            <div>
+              <div className="mono" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                {simResult.certificateId} &bull; Latency: {simResult.latency} &bull; Source: {simResult.source}
               </div>
+              <h3
+                style={{
+                  fontSize: '18px',
+                  fontWeight: 700,
+                  marginTop: '2px',
+                  color: simResult.verdict === 'allow' ? 'var(--signal-allow)' : 'var(--signal-deny)',
+                }}
+              >
+                {simResult.verdict === 'allow'
+                  ? simResult.auditWarning
+                    ? 'ADMISSION PERMITTED (AUDIT WARNING)'
+                    : 'ADMISSION PERMITTED (ALLOW)'
+                  : 'ADMISSION BLOCKED (DENY)'}
+              </h3>
             </div>
 
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                Trust Score
+              </div>
+              <div
+                className="mono tabular"
+                style={{
+                  fontSize: '22px',
+                  fontWeight: 700,
+                  color: simResult.score >= 70 ? 'var(--signal-allow)' : 'var(--signal-deny)',
+                }}
+              >
+                {simResult.score} / 100
+              </div>
+            </div>
+          </div>
+
+          <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {simResult.reason && (
-              <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(244, 63, 94, 0.12)', border: '1px solid rgba(244, 63, 94, 0.3)', marginBottom: '18px', fontSize: '13px' }}>
-                <div style={{ color: '#fb7185', fontWeight: '700', marginBottom: '4px' }}>
-                  Violation: {simResult.failedRule}
+              <div className="notice-bar notice-deny" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+                <div>
+                  <strong>Rule Failure ({simResult.failedRule}):</strong> {simResult.reason}
                 </div>
-                <div style={{ color: 'var(--text-secondary)', marginBottom: '6px' }}>{simResult.reason}</div>
-                <div style={{ color: '#34d399', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>Remediation: {simResult.remediation}</div>
+                {simResult.remediation && (
+                  <div className="mono" style={{ fontSize: '11.5px', color: '#86efac' }}>
+                    Remediation: {simResult.remediation}
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Step-by-step Rule Breakdown */}
-            <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
-              Rego Rule Evaluation Log
-            </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {simResult.rules.map((r: any, idx: number) => (
-                <div 
-                  key={idx}
-                  style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(6, 10, 18, 0.7)', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    {r.status === 'pass' ? (
-                      <CheckCircle2 size={16} className="text-emerald-400" />
-                    ) : (
-                      <XCircle size={16} className="text-rose-400" />
-                    )}
-                    <span className="mono-text" style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{r.name}</span>
-                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>&bull; {r.desc}</span>
-                  </div>
-                  <span className={`pill ${r.status === 'pass' ? 'pill-allow' : 'pill-deny'}`}>
-                    {r.status}
-                  </span>
-                </div>
-              ))}
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Rule ID</th>
+                    <th>Result</th>
+                    <th>Evidence / Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {simResult.rules.map((r, idx) => (
+                    <tr key={`${r.name}-${idx}`}>
+                      <td className="mono" style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                        {r.name}
+                      </td>
+                      <td>
+                        <span className={`badge ${r.status === 'pass' ? 'badge-allow' : 'badge-deny'}`}>
+                          {r.status === 'pass' ? <CheckCircle2 size={10} /> : <XCircle size={10} />}
+                          {r.status}
+                        </span>
+                      </td>
+                      <td style={{ color: 'var(--text-secondary)' }}>{r.desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
-        )}
-      </section>
+        </section>
+      )}
     </main>
   );
 };

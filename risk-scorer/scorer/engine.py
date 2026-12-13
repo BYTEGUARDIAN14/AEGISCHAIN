@@ -24,37 +24,49 @@ class DependencyRiskEngine:
         self.confusion = DependencyConfusionDetector()
         self.analyzer = ScriptStaticAnalyzer()
 
-        # Load known malicious database
-        malicious_path = os.path.join(data_dir, "known_malicious.json")
+        # Load curated known malicious database & bundled OSV MAL-* snapshot
         self.known_malicious: Dict[str, Dict] = {}
-        if os.path.exists(malicious_path):
-            with open(malicious_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                for item in data.get("malicious_packages", []):
-                    key = f"{item['ecosystem'].lower()}:{item['name'].lower()}"
-                    self.known_malicious[key] = item
+        self.osv_malicious: Dict[str, Dict] = {}
+        for filename, target_map in [
+            ("known_malicious.json", self.known_malicious),
+            ("osv_malicious_snapshot.json", self.osv_malicious),
+        ]:
+            path = os.path.join(data_dir, filename)
+            if os.path.exists(path):
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    for item in data.get("malicious_packages", []):
+                        key = f"{item['ecosystem'].lower()}:{item['name'].lower()}"
+                        target_map[key] = item
 
-    def score_package(self, pkg: PackageQuery) -> PackageRiskScore:
+    def lookup_known_malicious(self, pkg: PackageQuery) -> Optional[RiskFactor]:
+        """Lookup package against curated known_malicious.json and bundled OSV MAL-* snapshot."""
+        mal_key = f"{pkg.ecosystem.lower()}:{pkg.name.lower()}"
+        entry = self.osv_malicious.get(mal_key) or self.known_malicious.get(mal_key)
+        if not entry:
+            return None
+        return RiskFactor(
+            category="known_malicious",
+            name="osv_malicious_advisory",
+            score_delta=100,
+            severity="CRITICAL",
+            evidence=f"Confirmed malicious package listed in security advisory {entry.get('advisory')}: {entry.get('reason')}",
+            remediation="Remove dependency immediately and audit compromised environment",
+        )
+
+    def score_package(self, pkg: PackageQuery, include_known_malicious: bool = True) -> PackageRiskScore:
         factors: List[RiskFactor] = []
         is_malicious = False
         hard_gate = False
         ecosystem = pkg.ecosystem.lower()
-        name_lower = pkg.name.lower()
 
-        # 1. Known malicious check (Immediate Hard Gate)
-        mal_key = f"{ecosystem}:{name_lower}"
-        if mal_key in self.known_malicious:
-            entry = self.known_malicious[mal_key]
-            factors.append(RiskFactor(
-                category="known_malicious",
-                name="osv_malicious_advisory",
-                score_delta=100,
-                severity="CRITICAL",
-                evidence=f"Confirmed malicious package listed in security advisory {entry.get('advisory')}: {entry.get('reason')}",
-                remediation="Remove dependency immediately and audit compromised environment",
-            ))
-            is_malicious = True
-            hard_gate = True
+        # 1. Known malicious OSV / advisory lookup (separate lookup signal, opt-outable for pure heuristic eval)
+        if include_known_malicious:
+            lookup_factor = self.lookup_known_malicious(pkg)
+            if lookup_factor is not None:
+                factors.append(lookup_factor)
+                is_malicious = True
+                hard_gate = True
 
         # 2. Typosquatting Analysis
         typo_factors = self.typosquat.analyze(pkg.name, ecosystem)

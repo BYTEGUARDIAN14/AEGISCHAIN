@@ -73,7 +73,6 @@ var (
 		},
 		[]string{"reason", "mode"},
 	)
-	allowedIdentityRegex = regexp.MustCompile(`^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/release-slsa3\.yml@(refs/tags/v[0-9]+\.[0-9]+\.[0-9]+|refs/heads/main)$`)
 )
 
 func init() {
@@ -169,8 +168,7 @@ func NewAdmissionServer(ctx context.Context, cfg Config) (*AdmissionServer, erro
 
 	trustCfg := verify.TrustConfig{
 		AllowedIdentities: []*regexp.Regexp{
-			regexp.MustCompile(`^https://github\.com/BYTEGUARDIAN14/.*`),
-			regexp.MustCompile(`^https://github\.com/byteaegis/.*`),
+			regexp.MustCompile(`^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/(reusable-secure-pipeline|sample-app-release)\.yml@refs/heads/main$`),
 		},
 		AllowedIssuers: []string{
 			"https://token.actions.githubusercontent.com",
@@ -699,16 +697,7 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("mutable tag retargeting violation")
 	}
 
-	// 4. Check Digest-Keyed In-Process Cache with Policy Version and Key Fingerprint
-	cacheKey := fmt.Sprintf("%s:%s:%s:%s", namespace, digest, s.policyVersion, s.trustedKeyFingerprint)
-	s.evaluationCacheMu.RLock()
-	if cached, ok := s.evaluationCache[cacheKey]; ok && time.Now().Before(cached.ExpiresAt) {
-		s.evaluationCacheMu.RUnlock()
-		return cached.Verdict, cached.TrustScore, cached.Rules, digest, cached.Err
-	}
-	s.evaluationCacheMu.RUnlock()
-
-	// 4. In-Process OCI Signature Verification (Zero Subprocess Execution)
+	// 4. Check Repo+Digest-Keyed In-Process Cache with Policy Version and Key Fingerprint
 	mappedRef := s.resolver.MapImageRef(imageRef)
 	rawDigest := strings.TrimPrefix(digest, "sha256:")
 	var repoName string
@@ -723,6 +712,17 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 			repoName = repoName[:idx]
 		}
 	}
+
+	cacheKey := fmt.Sprintf("%s:%s:%s:%s:%s", namespace, repoName, digest, s.policyVersion, s.trustedKeyFingerprint)
+	s.evaluationCacheMu.RLock()
+	if cached, ok := s.evaluationCache[cacheKey]; ok && time.Now().Before(cached.ExpiresAt) {
+		s.evaluationCacheMu.RUnlock()
+		return cached.Verdict, cached.TrustScore, cached.Rules, digest, cached.Err
+	}
+	s.evaluationCacheMu.RUnlock()
+
+	// Resolve namespace TrustPolicy and verify OCI image signature in-process
+	nsPolicy := s.getNamespacePolicy(ctx, namespace)
 	sigTag := fmt.Sprintf("%s:sha256-%s.sig", repoName, rawDigest)
 
 	sigRef, err := name.ParseReference(sigTag, name.Insecure)
@@ -861,30 +861,34 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 				return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("untrusted signing key")
 			}
 		} else {
-			// Keyless mode: verify identity from OIDC claims
-			if issuer != "https://token.actions.githubusercontent.com" {
-				rule := ledger.RuleResult{
-					ID:          "untrusted_oidc_issuer",
-					Result:      "fail",
-					Reason:      fmt.Sprintf("OIDC issuer %q is not trusted; expected https://token.actions.githubusercontent.com", issuer),
-					Remediation: "Sign image using GitHub Actions OIDC keyless workflow",
-					Evidence:    []string{issuer},
+			// Keyless mode: verify cryptographic signature & Fulcio certificate against namespace TrustPolicy
+			certID, certIssuer, ok := verifyKeylessCert(layerDesc.Annotations, h[:], sigBytes, nsPolicy)
+			if !ok {
+				if certIssuer != "" && !issuerAllowed(certIssuer, nsPolicy.AllowedIssuers) {
+					rule := ledger.RuleResult{
+						ID:          "untrusted_oidc_issuer",
+						Result:      "fail",
+						Reason:      fmt.Sprintf("OIDC issuer %q is not trusted by namespace %s TrustPolicy", certIssuer, namespace),
+						Remediation: "Sign image using an OIDC issuer permitted by the namespace TrustPolicy",
+						Evidence:    []string{certIssuer},
+					}
+					s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("untrusted OIDC issuer"))
+					return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("untrusted OIDC issuer")
 				}
-				s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("untrusted OIDC issuer"))
-				return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("untrusted OIDC issuer")
-			}
-			matched := allowedIdentityRegex.MatchString(identity)
-			if !matched {
 				rule := ledger.RuleResult{
 					ID:          "wrong_signer_identity",
 					Result:      "fail",
-					Reason:      fmt.Sprintf("Signer identity %q does not match allowed identity pattern '^https://github.com/BYTEGUARDIAN14/.*'", identity),
-					Remediation: "Ensure workload release workflow originates from an authorized repository identity in BYTEGUARDIAN14",
-					Evidence:    []string{identity},
+					Reason:      fmt.Sprintf("Keyless certificate/signature verification failed for identity %q against namespace %s TrustPolicy", certID, namespace),
+					Remediation: "Sign image using the CI workflow pinned in the namespace TrustPolicy",
+					Evidence:    []string{certID},
 				}
 				s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("wrong signer identity"))
 				return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("wrong signer identity")
 			}
+			identity = certID
+			issuer = certIssuer
+			lastSignerIdentity = certID
+			lastSignerIssuer = certIssuer
 		}
 
 		sigFound = true
@@ -910,88 +914,131 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 	}
 
 	// 5. In-Process Cryptographic DSSE Verification of In-Toto Attestations
+	verifiedAttestations := make(map[string]bool)
 	attTag := fmt.Sprintf("%s:sha256-%s.att", repoName, rawDigest)
 	if attRef, err := name.ParseReference(attTag, name.Insecure); err == nil {
 		if attImg, err := remote.Image(attRef, remote.WithContext(ctx)); err == nil {
+			attManifest, manErr := attImg.Manifest()
 			if attLayers, err := attImg.Layers(); err == nil {
-				for _, l := range attLayers {
-					if rc, err := l.Uncompressed(); err == nil {
-						data, _ := io.ReadAll(rc)
-						rc.Close()
+				for idx, l := range attLayers {
+					rc, rcErr := l.Uncompressed()
+					if rcErr != nil {
+						rule := ledger.RuleResult{
+							ID:          "attestation_unparseable",
+							Result:      "fail",
+							Reason:      fmt.Sprintf("Failed to decompress attestation layer %d: %v", idx, rcErr),
+							Remediation: "Re-attach valid uncompressed or gzip DSSE attestation layers via cosign attest",
+						}
+						s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("attestation unparseable"))
+						return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("attestation unparseable")
+					}
+					data, readErr := io.ReadAll(rc)
+					rc.Close()
+					if readErr != nil {
+						rule := ledger.RuleResult{
+							ID:          "attestation_unparseable",
+							Result:      "fail",
+							Reason:      fmt.Sprintf("Failed to read attestation layer %d: %v", idx, readErr),
+							Remediation: "Re-attach valid DSSE attestation layers via cosign attest",
+						}
+						s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("attestation unparseable"))
+						return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("attestation unparseable")
+					}
 
-						var env DSSEEnvelope
-						if err := json.Unmarshal(data, &env); err == nil && len(env.Signatures) > 0 {
-							payloadBytes, err := base64.StdEncoding.DecodeString(env.Payload)
-							if err != nil {
-								rule := ledger.RuleResult{
-									ID:          "dsse_signature_invalid",
-									Result:      "fail",
-									Reason:      fmt.Sprintf("Corrupt DSSE attestation payload encoding for %s: %v", env.PayloadType, err),
-									Remediation: "Re-attest statement with valid base64 DSSE payload",
-								}
-								s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse payload invalid"))
-								return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse payload invalid")
-							}
+					var env DSSEEnvelope
+					if err := json.Unmarshal(data, &env); err != nil || len(env.Signatures) == 0 {
+						rule := ledger.RuleResult{
+							ID:          "dsse_signature_invalid",
+							Result:      "fail",
+							Reason:      "Unsigned or malformed DSSE attestation envelope encountered",
+							Remediation: "Sign all in-toto attestations in DSSE envelopes using cosign attest",
+						}
+						s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse signature invalid"))
+						return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse signature invalid")
+					}
 
-							// Cryptographically verify DSSE envelope signature against public key
-							if s.publicKeyECDSA != nil {
-								sigBytes, err := base64.StdEncoding.DecodeString(env.Signatures[0].Sig)
-								if err != nil {
-									rule := ledger.RuleResult{
-										ID:          "dsse_signature_invalid",
-										Result:      "fail",
-										Reason:      fmt.Sprintf("Corrupt DSSE signature encoding for %s: %v", env.PayloadType, err),
-										Remediation: "Attest statements using the authorized release signing key",
-									}
-									s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse signature invalid"))
-									return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse signature invalid")
-								}
-								pae := dssePAE(env.PayloadType, payloadBytes)
-								h := sha256.Sum256(pae)
-								if !ecdsa.VerifyASN1(s.publicKeyECDSA, h[:], sigBytes) {
-									rule := ledger.RuleResult{
-										ID:          "dsse_signature_invalid",
-										Result:      "fail",
-										Reason:      fmt.Sprintf("Cryptographic DSSE envelope verification failed for predicate %s: signature was produced by an untrusted private key or payload was forged", env.PayloadType),
-										Remediation: "Attest statements using the authorized release signing key matching cluster public key",
-									}
-									s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse signature invalid"))
-									return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse signature invalid")
-								}
-							}
+					payloadBytes, err := base64.StdEncoding.DecodeString(env.Payload)
+					if err != nil {
+						rule := ledger.RuleResult{
+							ID:          "dsse_signature_invalid",
+							Result:      "fail",
+							Reason:      fmt.Sprintf("Corrupt DSSE attestation payload encoding for %s: %v", env.PayloadType, err),
+							Remediation: "Re-attest statement with valid base64 DSSE payload",
+						}
+						s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse payload invalid"))
+						return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse payload invalid")
+					}
 
-							var stmt verify.AttestationStatement
-							if err := json.Unmarshal(payloadBytes, &stmt); err == nil && stmt.PredicateType != "" {
-								target.Attestations[stmt.PredicateType] = stmt
-							}
-						} else if s.publicKeyECDSA != nil {
-							// Fail-closed: unsigned or un-enveloped attestation layers are rejected in key mode
+					sigBytes, err := base64.StdEncoding.DecodeString(env.Signatures[0].Sig)
+					if err != nil {
+						rule := ledger.RuleResult{
+							ID:          "dsse_signature_invalid",
+							Result:      "fail",
+							Reason:      fmt.Sprintf("Corrupt DSSE signature encoding for %s: %v", env.PayloadType, err),
+							Remediation: "Attest statements using an authorized signing key or OIDC workflow",
+						}
+						s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse signature invalid"))
+						return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse signature invalid")
+					}
+
+					pae := dssePAE(env.PayloadType, payloadBytes)
+					h := sha256.Sum256(pae)
+					dsseVerified := false
+					if s.publicKeyECDSA != nil {
+						if !ecdsa.VerifyASN1(s.publicKeyECDSA, h[:], sigBytes) {
 							rule := ledger.RuleResult{
 								ID:          "dsse_signature_invalid",
 								Result:      "fail",
-								Reason:      "Unsigned or malformed DSSE attestation envelope encountered",
-								Remediation: "Sign all in-toto attestations in DSSE envelopes using cosign attest",
+								Reason:      fmt.Sprintf("Cryptographic DSSE envelope verification failed for predicate %s: signature was produced by an untrusted private key or payload was forged", env.PayloadType),
+								Remediation: "Attest statements using the authorized release signing key matching cluster public key",
 							}
 							s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse signature invalid"))
 							return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse signature invalid")
+						}
+						dsseVerified = true
+					} else {
+						var layerAnns map[string]string
+						if manErr == nil && attManifest != nil && idx < len(attManifest.Layers) {
+							layerAnns = attManifest.Layers[idx].Annotations
+						}
+						if _, _, ok := verifyKeylessCert(layerAnns, h[:], sigBytes, nsPolicy); ok {
+							dsseVerified = true
 						} else {
-							var stmt verify.AttestationStatement
-							if err := json.Unmarshal(data, &stmt); err == nil && stmt.PredicateType != "" {
-								target.Attestations[stmt.PredicateType] = stmt
+							rule := ledger.RuleResult{
+								ID:          "dsse_signature_invalid",
+								Result:      "fail",
+								Reason:      fmt.Sprintf("Keyless DSSE envelope verification failed for predicate %s against namespace %s TrustPolicy", env.PayloadType, namespace),
+								Remediation: "Sign attestation using keyless Fulcio OIDC certificate matching the namespace TrustPolicy",
 							}
+							s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse signature invalid"))
+							return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse signature invalid")
 						}
 					}
+
+					var stmt verify.AttestationStatement
+					if err := json.Unmarshal(payloadBytes, &stmt); err != nil || stmt.PredicateType == "" {
+						rule := ledger.RuleResult{
+							ID:          "attestation_unparseable",
+							Result:      "fail",
+							Reason:      fmt.Sprintf("Corrupt or unparseable in-toto attestation statement payload in layer %d", idx),
+							Remediation: "Publish valid in-toto v1 JSON attestation statements via cosign attest",
+						}
+						s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("attestation unparseable"))
+						return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("attestation unparseable")
+					}
+					target.Attestations[stmt.PredicateType] = stmt
+					verifiedAttestations[stmt.PredicateType] = dsseVerified
 				}
 			}
 		}
 	}
 
 	// 6. Derive OPA Input Values dynamically from Namespace TrustPolicy, SLSA Provenance, Image Config, and Scorer
-	nsPolicy := s.getNamespacePolicy(ctx, namespace)
 	mode := nsPolicy.Mode
 
 	// Extract SLSA provenance fields (subject_digest, build timestamp, base image dependency, builder, repo)
 	provPresent := false
+	provUnparseable := false
 	provBuilderID := ""
 	provSourceRepo := ""
 	provSubjectDigest := ""
@@ -1007,7 +1054,10 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		}
 
 		var pred verify.SLSAPredicate
-		if err := json.Unmarshal(slsaStmt.Predicate, &pred); err != nil || pred.RunDetails.Builder.ID == "" {
+		outerErr := json.Unmarshal(slsaStmt.Predicate, &pred)
+		if outerErr != nil {
+			provUnparseable = true
+		} else if pred.RunDetails.Builder.ID == "" {
 			var inner verify.AttestationStatement
 			if err := json.Unmarshal(slsaStmt.Predicate, &inner); err == nil && len(inner.Predicate) > 0 {
 				if provSubjectDigest == "" {
@@ -1018,10 +1068,14 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 						}
 					}
 				}
-				_ = json.Unmarshal(inner.Predicate, &pred)
+				if err := json.Unmarshal(inner.Predicate, &pred); err != nil {
+					provUnparseable = true
+				} else {
+					provUnparseable = false
+				}
 			}
 		}
-		if pred.RunDetails.Builder.ID != "" {
+		if !provUnparseable && pred.RunDetails.Builder.ID != "" {
 			provPresent = true
 			provBuilderID = pred.RunDetails.Builder.ID
 			provSourceRepo = pred.BuildDefinition.ExternalParameters.Workflow.Repository
@@ -1039,40 +1093,46 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		}
 	}
 
-	// Derive build time strictly from SLSA provenance -> OCI config -> signed annotation (no time.Now() fail-open)
+	// Derive build time and base image from SLSA provenance first;
+	// signer annotations and OCI image labels/config are fallback ONLY when provenance lacks them and NEVER override provenance.
 	builtAt := slsaBuiltAt
-	baseImageDigest := ""
+	baseImageDigest := slsaBaseImage
 
-	if parsedTargetRef, err := name.ParseReference(mappedRef, name.Insecure); err == nil {
-		if targetImg, err := remote.Image(parsedTargetRef, remote.WithContext(ctx)); err == nil {
-			if cfg, err := targetImg.ConfigFile(); err == nil && cfg != nil {
-				if builtAt == "" && !cfg.Created.IsZero() && cfg.Created.Year() > 1970 {
-					builtAt = cfg.Created.UTC().Format(time.RFC3339)
-				}
-				if val, ok := cfg.Config.Labels["org.opencontainers.image.base.digest"]; ok && val != "" {
-					baseImageDigest = val
-				} else if val, ok := cfg.Config.Labels["base_image_digest"]; ok && val != "" {
-					baseImageDigest = val
-				}
-			}
-		}
-	}
-	if baseImageDigest == "" && slsaBaseImage != "" {
-		baseImageDigest = slsaBaseImage
+	if builtAt == "" && lastSignedBuiltAt != "" {
+		builtAt = lastSignedBuiltAt
 	}
 	if baseImageDigest == "" && lastSignedBaseImage != "" {
 		baseImageDigest = lastSignedBaseImage
 	}
-	if builtAt == "" && lastSignedBuiltAt != "" {
-		builtAt = lastSignedBuiltAt
+
+	if builtAt == "" || baseImageDigest == "" {
+		if parsedTargetRef, err := name.ParseReference(mappedRef, name.Insecure); err == nil {
+			if targetImg, err := remote.Image(parsedTargetRef, remote.WithContext(ctx)); err == nil {
+				if cfg, err := targetImg.ConfigFile(); err == nil && cfg != nil {
+					if builtAt == "" && !cfg.Created.IsZero() && cfg.Created.Year() > 1970 {
+						builtAt = cfg.Created.UTC().Format(time.RFC3339)
+					}
+					if baseImageDigest == "" {
+						if val, ok := cfg.Config.Labels["org.opencontainers.image.base.digest"]; ok && val != "" {
+							baseImageDigest = val
+						} else if val, ok := cfg.Config.Labels["base_image_digest"]; ok && val != "" {
+							baseImageDigest = val
+						}
+					}
+				}
+			}
+		}
 	}
 
-	// Extract vulnerabilities from verified PredicateVulnScan attestation
+	// Extract vulnerabilities from verified PredicateVulnScan attestation (missing or unparseable fails closed)
 	var vulnList []interface{}
+	vulnScanPresent := false
+	vulnScanUnparseable := false
 	if vulnStmt, exists := target.Attestations[verify.PredicateVulnScan]; exists {
 		var rawVulns map[string]interface{}
 		if err := json.Unmarshal(vulnStmt.Predicate, &rawVulns); err == nil {
 			if vList, ok := rawVulns["vulnerabilities"].([]interface{}); ok {
+				vulnScanPresent = true
 				for _, v := range vList {
 					if vMap, ok := v.(map[string]interface{}); ok {
 						id, _ := vMap["id"].(string)
@@ -1086,6 +1146,7 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 					}
 				}
 			} else if results, ok := rawVulns["Results"].([]interface{}); ok {
+				vulnScanPresent = true
 				for _, r := range results {
 					if rMap, ok := r.(map[string]interface{}); ok {
 						if vList, ok := rMap["Vulnerabilities"].([]interface{}); ok {
@@ -1110,10 +1171,13 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 						}
 					}
 				}
+			} else {
+				vulnScanUnparseable = true
 			}
 		} else {
 			var vArray []interface{}
 			if err := json.Unmarshal(vulnStmt.Predicate, &vArray); err == nil {
+				vulnScanPresent = true
 				for _, v := range vArray {
 					if vMap, ok := v.(map[string]interface{}); ok {
 						id, _ := vMap["id"].(string)
@@ -1126,18 +1190,23 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 						})
 					}
 				}
+			} else {
+				vulnScanUnparseable = true
 			}
 		}
 	}
 
 	// Extract VEX statements from verified PredicateOpenVEX attestation
+	// "signed" reflects verifiedAttestations[verify.PredicateOpenVEX] (never hardcoded true).
 	var vexList []interface{}
+	vexUnparseable := false
+	vexVerified := verifiedAttestations[verify.PredicateOpenVEX]
 	if vexStmt, exists := target.Attestations[verify.PredicateOpenVEX]; exists {
 		var rawVex map[string]interface{}
 		if err := json.Unmarshal(vexStmt.Predicate, &rawVex); err == nil {
 			if stmts, ok := rawVex["statements"].([]interface{}); ok {
-				for _, s := range stmts {
-					if sMap, ok := s.(map[string]interface{}); ok {
+				for _, st := range stmts {
+					if sMap, ok := st.(map[string]interface{}); ok {
 						cve := ""
 						if vulnObj, ok := sMap["vulnerability"].(map[string]interface{}); ok {
 							if name, ok := vulnObj["name"].(string); ok {
@@ -1153,7 +1222,7 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 						vexList = append(vexList, map[string]interface{}{
 							"cve":    cve,
 							"status": status,
-							"signed": true,
+							"signed": vexVerified,
 						})
 					}
 				}
@@ -1165,10 +1234,12 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 						vexList = append(vexList, map[string]interface{}{
 							"cve":    cve,
 							"status": status,
-							"signed": true,
+							"signed": vexVerified,
 						})
 					}
 				}
+			} else {
+				vexUnparseable = true
 			}
 		} else {
 			var vArray []interface{}
@@ -1180,20 +1251,23 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 						vexList = append(vexList, map[string]interface{}{
 							"cve":    cve,
 							"status": status,
-							"signed": true,
+							"signed": vexVerified,
 						})
 					}
 				}
+			} else {
+				vexUnparseable = true
 			}
 		}
 	}
 
-	// Derive Dependency Risk Score from verified CycloneDX SBOM (unknown/empty fails closed; no assumed count=42 or score=10)
+	// Derive Dependency Risk Score from verified CycloneDX SBOM (unknown/empty/unparseable fails closed)
 	riskScore := 100
 	hasMalicious := false
 	riskScorerPath := "unscored"
 	var bomComponents []risk.Component
 	sbomPresent := false
+	sbomUnparseable := false
 	compCount := 0
 
 	if sbomStmt, exists := target.Attestations[verify.PredicateCycloneDXSBOM]; exists {
@@ -1206,8 +1280,12 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 					if cMap, ok := c.(map[string]interface{}); ok {
 						name, _ := cMap["name"].(string)
 						eco, _ := cMap["ecosystem"].(string)
+						purl, _ := cMap["purl"].(string)
 						if eco == "" {
-							eco = "npm"
+							eco = ecosystemFromPURL(purl)
+						}
+						if eco == "" {
+							eco = "unknown"
 						}
 						ver, _ := cMap["version"].(string)
 						if name != "" {
@@ -1219,7 +1297,11 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 						}
 					}
 				}
+			} else {
+				sbomUnparseable = true
 			}
+		} else {
+			sbomUnparseable = true
 		}
 
 		if len(bomComponents) > 0 {
@@ -1283,6 +1365,8 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		"policy": map[string]interface{}{
 			"trusted_builders":     nsPolicy.TrustedBuilders,
 			"expected_source_repo": nsPolicy.ExpectedSourceRepo,
+			"allowed_identities":   nsPolicy.AllowedIdentities,
+			"allowed_issuers":      nsPolicy.AllowedIssuers,
 		},
 		"subject": map[string]interface{}{
 			"digest":    digest,
@@ -1296,13 +1380,20 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		},
 		"provenance": map[string]interface{}{
 			"present":        provPresent,
+			"unparseable":    provUnparseable,
 			"builder_id":     provBuilderID,
 			"source_repo":    provSourceRepo,
 			"subject_digest": provSubjectDigest,
 		},
 		"sbom": map[string]interface{}{
 			"present":         sbomPresent,
+			"unparseable":     sbomUnparseable,
 			"component_count": compCount,
+		},
+		"vulnerability_scan": map[string]interface{}{
+			"present":         vulnScanPresent,
+			"unparseable":     vulnScanUnparseable,
+			"vex_unparseable": vexUnparseable,
 		},
 		"vulnerabilities": vulnList,
 		"vex_statements":  vexList,
@@ -1399,7 +1490,7 @@ func (s *AdmissionServer) getNamespaceMode(namespace string) string {
 
 func isExcludedNamespace(ns string) bool {
 	switch ns {
-	case "kube-system", "kube-public", "kube-node-lease", "aegischain-system", "local-path-storage":
+	case "kube-system", "kube-public", "kube-node-lease", "aegischain-system", "cert-manager", "local-path-storage":
 		return true
 	default:
 		return false
@@ -1631,6 +1722,12 @@ func (s *AdmissionServer) getNamespacePolicy(ctx context.Context, namespace stri
 			"https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0",
 		},
 		ExpectedSourceRepo: "https://github.com/BYTEGUARDIAN14/aegischain",
+		AllowedIssuers: []string{
+			"https://token.actions.githubusercontent.com",
+		},
+		AllowedIdentities: []string{
+			`^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/(reusable-secure-pipeline|sample-app-release)\.yml@refs/heads/main$`,
+		},
 	}
 
 	s.namespacePoliciesMu.RLock()
@@ -1666,9 +1763,103 @@ func (s *AdmissionServer) getNamespacePolicy(ctx context.Context, namespace stri
 		if override.ExpectedSourceRepo != "" {
 			base.ExpectedSourceRepo = override.ExpectedSourceRepo
 		}
+		if len(override.AllowedIdentities) > 0 {
+			base.AllowedIdentities = override.AllowedIdentities
+		}
+		if len(override.AllowedIssuers) > 0 {
+			base.AllowedIssuers = override.AllowedIssuers
+		}
 	}
 
 	return base
+}
+
+func ecosystemFromPURL(purl string) string {
+	if !strings.HasPrefix(purl, "pkg:") {
+		return ""
+	}
+	rest := strings.TrimPrefix(purl, "pkg:")
+	slashIdx := strings.Index(rest, "/")
+	if slashIdx <= 0 {
+		return ""
+	}
+	eco := strings.ToLower(rest[:slashIdx])
+	if eco == "golang" {
+		return "go"
+	}
+	return eco
+}
+
+func issuerAllowed(issuer string, allowed []string) bool {
+	if issuer == "" || len(allowed) == 0 {
+		return false
+	}
+	for _, a := range allowed {
+		if a == issuer {
+			return true
+		}
+	}
+	return false
+}
+
+func identityAllowed(identity string, patterns []string) bool {
+	if identity == "" || len(patterns) == 0 {
+		return false
+	}
+	for _, pat := range patterns {
+		re, err := regexp.Compile(pat)
+		if err != nil {
+			continue
+		}
+		if re.MatchString(identity) {
+			return true
+		}
+	}
+	return false
+}
+
+func verifyKeylessCert(anns map[string]string, digestSum, sigBytes []byte, pol NamespaceTrustPolicy) (string, string, bool) {
+	if anns == nil {
+		return "", "", false
+	}
+	certPEM := anns["dev.sigstore.cosign/certificate"]
+	if certPEM == "" {
+		return "", "", false
+	}
+	block, _ := pem.Decode([]byte(certPEM))
+	if block == nil {
+		return "", "", false
+	}
+	cert, err := x509.ParseCertificate(block.Bytes)
+	if err != nil {
+		return "", "", false
+	}
+	ecPub, ok := cert.PublicKey.(*ecdsa.PublicKey)
+	if !ok || !ecdsa.VerifyASN1(ecPub, digestSum, sigBytes) {
+		return "", "", false
+	}
+	var identity string
+	for _, uri := range cert.URIs {
+		identity = uri.String()
+		break
+	}
+	var issuer string
+	for _, ext := range cert.Extensions {
+		oid := ext.Id.String()
+		if oid == "1.3.6.1.4.1.57264.1.1" || oid == "1.3.6.1.4.1.57264.1.8" {
+			val := strings.TrimSpace(string(ext.Value))
+			if strings.HasPrefix(val, "https://") {
+				issuer = val
+			} else if len(ext.Value) > 2 {
+				// DER UTF8String/IA5String has 2-byte tag+length header for short strings
+				issuer = strings.TrimSpace(string(ext.Value[2:]))
+			}
+			if issuer != "" {
+				break
+			}
+		}
+	}
+	return identity, issuer, issuerAllowed(issuer, pol.AllowedIssuers) && identityAllowed(identity, pol.AllowedIdentities)
 }
 
 func (s *AdmissionServer) fetchK8sNamespaceTrustPolicy(ctx context.Context, namespace string) (NamespaceTrustPolicy, bool) {

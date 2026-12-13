@@ -265,6 +265,10 @@ func TestLoadDataDirectoryAndEvaluateWithTrustRego(t *testing.T) {
 			"present":         true,
 			"component_count": 5,
 		},
+		"vulnerability_scan": map[string]any{
+			"present":     true,
+			"unparseable": false,
+		},
 		"vulnerabilities": []map[string]any{
 			{"id": "CVE-2026-9999", "severity": "CRITICAL", "kev": false},
 		},

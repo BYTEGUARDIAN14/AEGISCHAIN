@@ -144,3 +144,19 @@ def test_homoglyph_and_ast_and_entropy_detection(engine):
     pkg_res = engine.score_package(PackageQuery(name="1odash", ecosystem="npm", scripts=scripts))
     assert pkg_res.score >= 85
     assert pkg_res.hard_gate_triggered
+
+
+def test_osv_snapshot_lookup_separated_from_heuristics(engine):
+    assert len(engine.osv_malicious) > 0
+    sample_key, sample_entry = next(iter(engine.osv_malicious.items()))
+    eco, pkg_name = sample_key.split(":", 1)
+    q = PackageQuery(name=pkg_name, ecosystem=eco)
+
+    assert engine.lookup_known_malicious(q) is not None
+    with_lookup = engine.score_package(q, include_known_malicious=True)
+    assert with_lookup.is_malicious
+    assert with_lookup.score == 100
+    assert any(f.category == "known_malicious" for f in with_lookup.factors)
+
+    heur_only = engine.score_package(q, include_known_malicious=False)
+    assert all(f.category != "known_malicious" for f in heur_only.factors)

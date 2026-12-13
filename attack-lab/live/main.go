@@ -66,7 +66,7 @@ type StatusResult struct {
 
 func main() {
 	fmt.Println("=========================================================================================")
-	fmt.Println("AEGISCHAIN ATTACK LAB: LIVE SCENARIOS 02 TO 13 WITH REAL REGISTRY & COSIGN")
+	fmt.Println("AEGISCHAIN ATTACK LAB: LIVE SCENARIOS 02 TO 23 WITH REAL REGISTRY & COSIGN")
 	fmt.Println("Deploying Real Container Workloads and Capturing Exact Admission Denial Messages")
 	fmt.Println("=========================================================================================")
 
@@ -224,6 +224,9 @@ func main() {
 			"metadata": {"invocationId": "https://github.com/BYTEGUARDIAN14/aegischain/actions/runs/10892834", "finishedOn": %q}
 		}
 	}`, freshBuiltAt)), 0600)
+
+	cleanVulnFile := filepath.Join(tempDir, "vuln_scan_clean.json")
+	_ = os.WriteFile(cleanVulnFile, []byte(`{"vulnerabilities":[]}`), 0600)
 
 	printAttachedAttestations := func(imgRef, digest string) {
 		parsed, err := name.ParseReference(imgRef, name.Insecure)
@@ -744,6 +747,13 @@ func main() {
 	attSbomCmd10.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSbomCmd10.Run()
 
+	attVulnCmd10 := exec.Command("cosign", "attest", "--key", validKeyPath,
+		"--yes", "--type", "https://cosign.sigstore.dev/attestation/vuln/v1",
+		"--predicate", cleanVulnFile,
+		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s10Ref)
+	attVulnCmd10.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+	_ = attVulnCmd10.Run()
+
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify base_image_allowlist denial...")
 	printAttachedAttestations(s10Ref, s10Digest)
 	s10Resp := sendAdmissionReview("scenario-10-uid", s10Ref, "prod")
@@ -787,6 +797,13 @@ func main() {
 	attSbomCmd11.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSbomCmd11.Run()
 
+	attVulnCmd11 := exec.Command("cosign", "attest", "--key", validKeyPath,
+		"--yes", "--type", "https://cosign.sigstore.dev/attestation/vuln/v1",
+		"--predicate", cleanVulnFile,
+		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s11Ref)
+	attVulnCmd11.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+	_ = attVulnCmd11.Run()
+
 	privPodJSON := fmt.Sprintf(`{
 		"metadata": {"name": "privileged-pod", "namespace": "prod"},
 		"spec": {
@@ -817,10 +834,10 @@ func main() {
 	}
 
 	// -----------------------------------------------------------------------------------------
-	// SCENARIO 12: Stale Build Denied ([Rule freshness])
+	// SCENARIO 12: Stale Build Denied ([Rule build_too_old])
 	// -----------------------------------------------------------------------------------------
 	fmt.Println("\n=========================================================================================")
-	fmt.Println("SCENARIO 12: STALE BUILD (>30 DAYS) DENIED (PIPELINE FRESHNESS GATE)")
+	fmt.Println("SCENARIO 12: STALE BUILD (>30 DAYS) DENIED ([Rule build_too_old])")
 	fmt.Println("=========================================================================================")
 	s12Ref := "127.0.0.1:5001/scenario-12-stale-build:v1.0.0"
 	s12Digest := pushRandomImage(s12Ref)
@@ -860,7 +877,14 @@ func main() {
 	attSbomCmd12.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSbomCmd12.Run()
 
-	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify freshness denial...")
+	attVulnCmd12 := exec.Command("cosign", "attest", "--key", validKeyPath,
+		"--yes", "--type", "https://cosign.sigstore.dev/attestation/vuln/v1",
+		"--predicate", cleanVulnFile,
+		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s12Ref)
+	attVulnCmd12.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+	_ = attVulnCmd12.Run()
+
+	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify build_too_old denial...")
 	printAttachedAttestations(s12Ref, s12Digest)
 	s12Resp := sendAdmissionReview("scenario-12-uid", s12Ref, "prod")
 	printLastRiskScorerPath()
@@ -906,6 +930,12 @@ func main() {
 	if out, err := attSbomCmd13.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Malicious SBOM attestation failed: %v (out: %s)\n", err, string(out))
 	}
+	attVulnCmd13 := exec.Command("cosign", "attest", "--key", validKeyPath,
+		"--yes", "--type", "https://cosign.sigstore.dev/attestation/vuln/v1",
+		"--predicate", cleanVulnFile,
+		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s13Ref)
+	attVulnCmd13.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+	_ = attVulnCmd13.Run()
 	fmt.Println("[Attest] Attached CycloneDX SBOM containing malicious typosquat package 'crossenv'")
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify dependency_risk_gate denial...")
@@ -922,8 +952,8 @@ func main() {
 		}
 	}
 
-	// Helper to sign & attest in one call for Scenarios 14-19
-	signAndAttest := func(imgRef, slsaPredPath, sbomPredPath string) {
+	// Helper to sign & attest in one call for Scenarios 14-23
+	signAndAttestWithVuln := func(imgRef, slsaPredPath, sbomPredPath, vulnPredPath string) {
 		c := exec.Command("cosign", "sign", "--key", validKeyPath, "--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true", imgRef)
 		c.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 		_ = c.Run()
@@ -937,6 +967,14 @@ func main() {
 			b.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 			_ = b.Run()
 		}
+		if vulnPredPath != "" {
+			v := exec.Command("cosign", "attest", "--key", validKeyPath, "--yes", "--type", "https://cosign.sigstore.dev/attestation/vuln/v1", "--predicate", vulnPredPath, "--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", imgRef)
+			v.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+			_ = v.Run()
+		}
+	}
+	signAndAttest := func(imgRef, slsaPredPath, sbomPredPath string) {
+		signAndAttestWithVuln(imgRef, slsaPredPath, sbomPredPath, cleanVulnFile)
 	}
 
 	printResp := func(resp AdmissionReview) {
@@ -1117,8 +1155,73 @@ func main() {
 	}`, olderBuiltAt)), 0600)
 	signAndAttest(s19OldRef, olderSLSAFile, "sample-app/attestations/cyclonedx.json")
 	s19RespRollback := sendAdmissionReview("scenario-19-rollback-uid", s19OldRef, "prod")
-	fmt.Println("[After Restart - Anti-Rollback Build Time Check]")
+	fmt.Println("[After Restart - Anti-Rollback Build Time Check ([Rule rollback_detected])]")
 	printResp(s19RespRollback)
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 20: Missing Vulnerability Scan Denied ([Rule vuln_scan_missing])
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 20: MISSING VULNERABILITY SCAN DENIED ([Rule vuln_scan_missing])")
+	fmt.Println("=========================================================================================")
+	s20Ref := "127.0.0.1:5001/scenario-20-missing-vuln-scan:v1.0.0"
+	s20Digest := pushRandomImage(s20Ref)
+	signAndAttestWithVuln(s20Ref, freshSLSAFile, "sample-app/attestations/cyclonedx.json", "")
+	printAttachedAttestations(s20Ref, s20Digest)
+	s20Resp := sendAdmissionReview("scenario-20-uid", s20Ref, "prod")
+	printLastRiskScorerPath()
+	printResp(s20Resp)
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 21: Unparseable Vulnerability Scan Denied ([Rule vuln_scan_unparseable])
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 21: UNPARSEABLE VULNERABILITY SCAN DENIED ([Rule vuln_scan_unparseable])")
+	fmt.Println("=========================================================================================")
+	s21Ref := "127.0.0.1:5001/scenario-21-corrupt-vuln-scan:v1.0.0"
+	s21Digest := pushRandomImage(s21Ref)
+	corruptVulnFile := filepath.Join(tempDir, "vuln_scan_corrupt.json")
+	_ = os.WriteFile(corruptVulnFile, []byte(`{"unexpected_schema": true, "scan": "broken"}`), 0600)
+	signAndAttestWithVuln(s21Ref, freshSLSAFile, "sample-app/attestations/cyclonedx.json", corruptVulnFile)
+	printAttachedAttestations(s21Ref, s21Digest)
+	s21Resp := sendAdmissionReview("scenario-21-uid", s21Ref, "prod")
+	printLastRiskScorerPath()
+	printResp(s21Resp)
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 22: OpenVEX Status "affected" Denied ([Rule vulnerability_vex_not_waived])
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 22: OPENVEX STATUS 'affected' DENIED ([Rule vulnerability_vex_not_waived])")
+	fmt.Println("=========================================================================================")
+	s22Ref := "127.0.0.1:5001/scenario-22-vex-affected:v1.0.0"
+	s22Digest := pushRandomImage(s22Ref)
+	signAndAttestWithVuln(s22Ref, freshSLSAFile, "sample-app/attestations/cyclonedx.json", vulnScanFile)
+	affectedVexFile := filepath.Join(tempDir, "openvex_affected.json")
+	_ = os.WriteFile(affectedVexFile, []byte(`{"statements":[{"vulnerability":{"name":"CVE-2023-38606"},"status":"affected","action_statement":"upgrade dependency immediately"}]}`), 0600)
+	attVex22 := exec.Command("cosign", "attest", "--key", validKeyPath, "--yes", "--type", "https://openvex.dev/ns/v0.2.0", "--predicate", affectedVexFile, "--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s22Ref)
+	attVex22.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+	_ = attVex22.Run()
+	printAttachedAttestations(s22Ref, s22Digest)
+	s22Resp := sendAdmissionReview("scenario-22-uid", s22Ref, "prod")
+	printLastRiskScorerPath()
+	printResp(s22Resp)
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 23: Unparseable SBOM Predicate Denied ([Rule sbom_unparseable])
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 23: UNPARSEABLE SBOM PREDICATE DENIED ([Rule sbom_unparseable])")
+	fmt.Println("=========================================================================================")
+	s23Ref := "127.0.0.1:5001/scenario-23-corrupt-sbom:v1.0.0"
+	s23Digest := pushRandomImage(s23Ref)
+	corruptSbomFile := filepath.Join(tempDir, "sbom_corrupt.json")
+	_ = os.WriteFile(corruptSbomFile, []byte(`{"not_cyclonedx": "missing_components_array"}`), 0600)
+	signAndAttestWithVuln(s23Ref, freshSLSAFile, corruptSbomFile, cleanVulnFile)
+	printAttachedAttestations(s23Ref, s23Digest)
+	s23Resp := sendAdmissionReview("scenario-23-uid", s23Ref, "prod")
+	printLastRiskScorerPath()
+	printResp(s23Resp)
 
 	var _ v1.Image = empty.Image
 	fmt.Println("=========================================================================================")

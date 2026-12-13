@@ -8,9 +8,9 @@ WORKDIR /app
 COPY --chown=65532:65532 bin/admission-webhook-linux /app/admission-webhook
 COPY --chown=65532:65532 bin/cosign-linux-amd64 /usr/local/bin/cosign
 
-# Copy policies and public keys
+# Copy policies and ONLY public key (never copy private *.key files)
 COPY --chown=65532:65532 policies/ /app/policies/
-COPY --chown=65532:65532 deploy/keys/ /app/deploy/keys/
+COPY --chown=65532:65532 deploy/keys/cosign.pub /app/deploy/keys/cosign.pub
 
 EXPOSE 8443
 

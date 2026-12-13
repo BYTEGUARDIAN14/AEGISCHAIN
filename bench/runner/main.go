@@ -184,6 +184,10 @@ func main() {
 	makeOpaInput := func(target verify.VerificationTarget) map[string]interface{} {
 		return map[string]interface{}{
 			"mode": "enforce",
+			"policy": map[string]interface{}{
+				"allowed_issuers":    []string{"https://token.actions.githubusercontent.com"},
+				"allowed_identities": []string{`^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/(reusable-secure-pipeline|sample-app-release)\.yml@refs/heads/main$`},
+			},
 			"subject": map[string]interface{}{
 				"image":  target.ImageReference,
 				"digest": target.ResolvedDigest,
@@ -192,7 +196,7 @@ func main() {
 				"valid":    true,
 				"mode":     "keyless",
 				"issuer":   "https://token.actions.githubusercontent.com",
-				"identity": "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/release-slsa3.yml@refs/tags/v1.0.0",
+				"identity": "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/reusable-secure-pipeline.yml@refs/heads/main",
 			},
 			"provenance": map[string]interface{}{
 				"present":        true,
@@ -203,6 +207,11 @@ func main() {
 			"sbom": map[string]interface{}{
 				"present":         true,
 				"component_count": 12,
+				"unparseable":     false,
+			},
+			"vulnerability_scan": map[string]interface{}{
+				"present":     true,
+				"unparseable": false,
 			},
 			"vulnerabilities": []interface{}{},
 			"base_image": map[string]interface{}{

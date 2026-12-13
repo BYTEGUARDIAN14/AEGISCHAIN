@@ -29,11 +29,16 @@ spec:
             - "--tls-key-file=/app/certs/tls.key"
             - "--policies-dir=/app/policies"
             - "--data-dir=/app/policies/data"
-            - "--public-key=/app/deploy/keys/cosign.pub"
+            - "--public-key={{ .Values.webhook.publicKey }}"
+            - "--state-file={{ .Values.webhook.stateFile }}"
             - "--enforce-namespaces={{ join "," .Values.policies.enforceNamespaces }}"
             - "--audit-namespaces={{ join "," .Values.policies.auditNamespaces }}"
             - "--default-mode={{ if .Values.policies.enforceDefault }}enforce{{ else }}audit{{ end }}"
             - "--timeout={{ .Values.webhook.timeoutSeconds }}"
+          {{- if .Values.env }}
+          env:
+            {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           ports:
@@ -60,7 +65,11 @@ spec:
             - name: tls-certs
               mountPath: /app/certs
               readOnly: true
+            - name: state-dir
+              mountPath: /app/state
       volumes:
         - name: tls-certs
           secret:
             secretName: aegischain-webhook-tls
+        - name: state-dir
+          emptyDir: {}

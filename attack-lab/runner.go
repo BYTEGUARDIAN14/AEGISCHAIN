@@ -516,8 +516,8 @@ func main() {
 			Incident:        "Adversary Downgrade Attack to Signed-but-Vulnerable Legacy Build",
 			ExpectedVerdict: "deny",
 			ActualVerdict:   resp.Verdict,
-			RuleEvaluated:   "freshness",
-			Evidence:        "Image build age exceeds 30-day limit and violates anti-rollback constraint",
+			RuleEvaluated:   "rollback_detected",
+			Evidence:        "Image build age exceeds 30-day limit (build_too_old) and violates anti-rollback constraint (rollback_detected)",
 			LatencyMs:       lat,
 			Status:          status,
 		})
@@ -559,6 +559,10 @@ func main() {
 		baseInput := func(mode string) map[string]interface{} {
 			return map[string]interface{}{
 				"mode": mode,
+				"policy": map[string]interface{}{
+					"allowed_issuers":    []string{"https://token.actions.githubusercontent.com"},
+					"allowed_identities": []string{`^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/(reusable-secure-pipeline|sample-app-release)\.yml@refs/heads/main$`},
+				},
 				"subject": map[string]interface{}{
 					"image":  "localhost:5001/sample-app:outage",
 					"digest": "sha256:outage",
@@ -566,7 +570,7 @@ func main() {
 				"signature": map[string]interface{}{
 					"valid":    false, // Simulates verification failure due to timeout
 					"issuer":   "https://token.actions.githubusercontent.com",
-					"identity": "https://github.com/BYTEGUARDIAN14/aegischain/.github/workflows/ci.yml@refs/heads/main",
+					"identity": "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/reusable-secure-pipeline.yml@refs/heads/main",
 				},
 				"provenance": map[string]interface{}{
 					"present":        false,
@@ -577,6 +581,10 @@ func main() {
 				"sbom": map[string]interface{}{
 					"present":         false,
 					"component_count": 0,
+				},
+				"vulnerability_scan": map[string]interface{}{
+					"present":     false,
+					"unparseable": false,
 				},
 				"base_image": map[string]interface{}{
 					"digest": "unknown",

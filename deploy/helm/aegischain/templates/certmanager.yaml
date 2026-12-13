@@ -1,0 +1,35 @@
+{{- if .Values.webhook.certManager.enabled }}
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ include "aegischain.fullname" . }}-selfsigned
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aegischain.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: aegischain-webhook-cert
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aegischain.labels" . | nindent 4 }}
+spec:
+  secretName: aegischain-webhook-tls
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  subject:
+    organizations:
+      - aegischain
+  commonName: {{ include "aegischain.fullname" . }}.{{ .Release.Namespace }}.svc
+  dnsNames:
+    - {{ include "aegischain.fullname" . }}
+    - {{ include "aegischain.fullname" . }}.{{ .Release.Namespace }}
+    - {{ include "aegischain.fullname" . }}.{{ .Release.Namespace }}.svc
+    - {{ include "aegischain.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local
+  issuerRef:
+    name: {{ include "aegischain.fullname" . }}-selfsigned
+    kind: Issuer
+{{- end }}

@@ -178,6 +178,8 @@ type NamespaceTrustPolicy struct {
 	AntiRollback           *bool    `json:"antiRollback,omitempty"`
 	TrustedBuilders        []string `json:"trustedBuilders,omitempty"`
 	ExpectedSourceRepo     string   `json:"expectedSourceRepo,omitempty"`
+	AllowedIdentities      []string `json:"allowedIdentities,omitempty"`
+	AllowedIssuers         []string `json:"allowedIssuers,omitempty"`
 }
 
 // PersistedAdmissionState stores admitted tags and newest build timestamps across webhook restarts.

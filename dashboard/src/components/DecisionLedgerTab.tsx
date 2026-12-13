@@ -1,4 +1,4 @@
-import { AlertTriangle, RefreshCw, Lock, FileText, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, Lock, RefreshCw, XCircle } from 'lucide-react';
 import { type Decision, type LedgerBlock } from '../types';
 
 interface DecisionLedgerTabProps {
@@ -35,252 +35,262 @@ export const DecisionLedgerTab = ({
   onSelectDecision,
 }: DecisionLedgerTabProps) => {
   return (
-    <main className="space-y-6" id="view-decisions">
-      {/* Ledger Tamper Alert Banner */}
+    <main style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} id="view-decisions">
       {ledgerTampered && (
-        <div style={{ padding: '16px 20px', borderRadius: '12px', background: 'rgba(244, 63, 94, 0.15)', border: '1px solid rgba(244, 63, 94, 0.5)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <AlertTriangle size={24} className="text-rose-400" />
+        <div className="notice-bar notice-deny">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <AlertTriangle size={18} />
             <div>
-              <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#fb7185' }}>
-                CRYPTOGRAPHIC CHAIN CORRUPTION DETECTED
-              </h3>
-              <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                Record #1 verdict was tampered without recomputing SHA-256 hash chain. Merkle root proof mismatch.
-              </p>
+              <strong>CRYPTOGRAPHIC CHAIN CORRUPTION DETECTED</strong>
+              <div style={{ fontSize: '12px', opacity: 0.9 }}>
+                Block #1 verdict mutated without recomputing downstream SHA-256 `prev_hash` pointers.
+              </div>
             </div>
           </div>
-          <button 
-            id="btn-restore-ledger"
-            className="btn-primary" 
-            onClick={onRestoreLedger}
-            style={{ background: 'linear-gradient(135deg, #10b981, #059669)' }}
-          >
-            <RefreshCw size={14} /> Restore Clean Ledger
+          <button id="btn-restore-ledger" className="btn btn-allow btn-sm" onClick={onRestoreLedger}>
+            <RefreshCw size={13} /> Restore Clean Ledger
           </button>
         </div>
       )}
 
-      {/* Interactive Ledger Block Chain Visualizer */}
-      <section className="glass-panel" style={{ padding: '22px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+      {/* Hash Chain Inspector */}
+      <section className="panel">
+        <div className="panel-header">
           <div>
-            <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
-              Cryptographic Ledger Hash Chain Inspector
-            </h2>
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              Append-only decision ledger where each entry cryptographically commits to the SHA-256 digest of the previous record
+            <h2 className="panel-title">Cryptographic Ledger Hash Chain Inspector</h2>
+            <p className="panel-subtitle">
+              Append-only SHA-256 decision chain verified via WebCrypto (plus /api/v1/ledger/verify when connected)
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button 
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
               id="btn-tamper-ledger"
-              className="btn-danger"
+              className="btn btn-danger btn-sm"
               onClick={onTamperLedger}
               disabled={ledgerTampered}
             >
-              <AlertTriangle size={14} /> Simulate Ledger Tamper
+              <AlertTriangle size={13} /> Simulate Tamper
             </button>
-            <button 
-              id="btn-verify-proof"
-              className="btn-secondary"
-              onClick={onVerifyProof}
-            >
-              <Lock size={14} /> Verify Chain Proof
+            <button id="btn-verify-proof" className="btn btn-sm" onClick={onVerifyProof}>
+              <Lock size={13} /> Verify Chain Proof
             </button>
           </div>
         </div>
 
-        {/* Block Chain Cards */}
-        <div className="ledger-chain-view">
-          {ledgerBlocks.map((b) => (
-            <div 
-              key={b.index} 
-              className={`ledger-block-item ${b.tampered ? 'tampered' : ''}`}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '8px', background: b.tampered ? 'rgba(244, 63, 94, 0.2)' : 'rgba(6, 182, 212, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-mono)', fontWeight: '700', color: b.tampered ? '#f87171' : '#38bdf8' }}>
-                  #{b.index}
-                </div>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span className="mono-text" style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{b.decisionId}</span>
-                    <span className={`pill ${b.verdict === 'allow' ? 'pill-allow' : 'pill-deny'}`}>
-                      {b.verdict}
-                    </span>
-                    {b.tampered && <span className="pill pill-deny">TAMPERED</span>}
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-                    {b.image} &bull; {b.timestamp}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                  PREV: {b.prevHash.substring(0, 16)}...
-                </div>
-                <div style={{ fontSize: '11px', color: b.tampered ? '#f87171' : 'var(--color-cyan)', fontFamily: 'var(--font-mono)', fontWeight: '600' }}>
-                  HASH: {b.hash.substring(0, 24)}...
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Decisions Table with Filtering */}
-      <section className="glass-panel" style={{ padding: '22px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
-              Admission Decisions Explorer
-            </h2>
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              Filterable query engine across all recorded webhook evaluations
-            </p>
-          </div>
-
-          {/* Filters */}
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <input 
-              type="text" 
-              placeholder="Search image or digest..."
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className="search-input"
-              style={{ minWidth: '220px', padding: '8px 14px', fontSize: '12px' }}
-            />
-            <select 
-              value={namespaceFilter}
-              onChange={(e: any) => onNamespaceFilterChange(e.target.value)}
-              style={{ background: 'rgba(14, 19, 32, 0.9)', color: 'var(--text-primary)', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '8px 12px', fontSize: '12px', outline: 'none' }}
-            >
-              <option value="all">All Namespaces</option>
-              <option value="prod">prod</option>
-              <option value="staging">staging</option>
-            </select>
-            <select 
-              value={verdictFilter}
-              onChange={(e: any) => onVerdictFilterChange(e.target.value)}
-              style={{ background: 'rgba(14, 19, 32, 0.9)', color: 'var(--text-primary)', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '8px 12px', fontSize: '12px', outline: 'none' }}
-            >
-              <option value="all">All Verdicts</option>
-              <option value="allow">Allow</option>
-              <option value="deny">Deny</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="table-container">
-          <table>
+        <div className="table-wrap">
+          <table className="data-table">
             <thead>
               <tr>
+                <th>Idx</th>
                 <th>Decision ID</th>
-                <th>Image Subject</th>
-                <th>Namespace</th>
-                <th>Mode</th>
+                <th>Subject</th>
                 <th>Verdict</th>
-                <th>Trust Score</th>
-                <th>Action</th>
+                <th>Previous SHA-256</th>
+                <th>Block Digest</th>
               </tr>
             </thead>
             <tbody>
-              {filteredDecisions.map((d) => (
-                <tr key={d.id} className="table-row-interactive" onClick={() => onSelectDecision(d)}>
-                  <td className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '600' }}>{d.id}</td>
-                  <td className="mono-text" style={{ maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {d.image}
+              {ledgerBlocks.map((b) => (
+                <tr
+                  key={b.index}
+                  style={
+                    b.tampered
+                      ? { background: 'var(--signal-deny-bg)', color: '#fecaca' }
+                      : undefined
+                  }
+                >
+                  <td className="mono tabular" style={{ fontWeight: 600 }}>#{b.index}</td>
+                  <td className="mono" style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                    {b.decisionId}
                   </td>
-                  <td className="mono-text">{d.namespace}</td>
+                  <td className="mono" style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {b.image}
+                  </td>
                   <td>
-                    <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
-                      {d.mode}
+                    <span className={`badge ${b.verdict === 'allow' ? 'badge-allow' : 'badge-deny'}`}>
+                      {b.verdict}
                     </span>
+                    {b.tampered && (
+                      <span className="badge badge-deny" style={{ marginLeft: '6px' }}>
+                        TAMPERED
+                      </span>
+                    )}
                   </td>
-                  <td>
-                    <span className={`pill ${d.verdict === 'allow' ? 'pill-allow' : 'pill-deny'}`}>
-                      {d.verdict}
-                    </span>
+                  <td className="mono" style={{ color: 'var(--text-muted)' }}>
+                    {b.prevHash ? `${b.prevHash.slice(0, 14)}...` : '—'}
                   </td>
-                  <td>
-                    <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{d.trustScore}</span> / 100
-                  </td>
-                  <td>
-                    <button 
-                      className="btn-ghost-sm"
-                      style={{ padding: '4px 8px', fontSize: '11px' }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectDecision(d);
-                      }}
-                    >
-                      Breakdown <ChevronRight size={12} />
-                    </button>
+                  <td className="mono" style={{ color: b.tampered ? 'var(--signal-deny)' : '#7dd3fc' }}>
+                    {b.hash ? `${b.hash.slice(0, 20)}...` : 'pending'}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      </section>
 
-        {/* Selected Decision Detail Card */}
-        {selectedDecision && (
-          <div style={{ marginTop: '20px', padding: '20px', borderRadius: '12px', background: 'rgba(10, 16, 28, 0.95)', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <FileText className="text-cyan-400" size={18} />
-                <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                  Decision Detail: {selectedDecision.id}
-                </h3>
-              </div>
-              <span className={`pill ${selectedDecision.verdict === 'allow' ? 'pill-allow' : 'pill-deny'}`}>
-                VERDICT: {selectedDecision.verdict} ({selectedDecision.mode})
+      {/* Filterable Decisions Explorer + Side Inspector */}
+      <div className="two-col-grid">
+        <section className="panel">
+          <div className="panel-header">
+            <div>
+              <h2 className="panel-title">Admission Decisions Explorer</h2>
+              <p className="panel-subtitle">Query webhook decisions by digest, image, namespace, or verdict</p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <input
+                type="text"
+                placeholder="Filter image or digest..."
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                className="input input-mono"
+                style={{ width: '210px', padding: '6px 10px', fontSize: '12px' }}
+              />
+              <select
+                value={namespaceFilter}
+                onChange={(e) => onNamespaceFilterChange(e.target.value as 'all' | 'prod' | 'staging')}
+                className="select"
+                style={{ padding: '6px 10px', fontSize: '12px' }}
+              >
+                <option value="all">All Namespaces</option>
+                <option value="prod">prod</option>
+                <option value="staging">staging</option>
+              </select>
+              <select
+                value={verdictFilter}
+                onChange={(e) => onVerdictFilterChange(e.target.value as 'all' | 'allow' | 'deny')}
+                className="select"
+                style={{ padding: '6px 10px', fontSize: '12px' }}
+              >
+                <option value="all">All Verdicts</option>
+                <option value="allow">Allow</option>
+                <option value="deny">Deny</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Image</th>
+                  <th>Namespace</th>
+                  <th>Verdict</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredDecisions.map((d) => (
+                  <tr
+                    key={d.id}
+                    className={`row-clickable ${selectedDecision?.id === d.id ? 'row-selected' : ''}`}
+                    onClick={() => onSelectDecision(d)}
+                  >
+                    <td className="mono" style={{ color: '#7dd3fc', fontWeight: 600 }}>{d.id}</td>
+                    <td className="mono" style={{ maxWidth: '250px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {d.image}
+                    </td>
+                    <td className="mono">{d.namespace}</td>
+                    <td>
+                      <span className={`badge ${d.verdict === 'allow' ? 'badge-allow' : 'badge-deny'}`}>
+                        {d.verdict}
+                      </span>
+                    </td>
+                    <td className="mono tabular" style={{ color: 'var(--text-primary)' }}>
+                      {d.trustScore}/100
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Selected Decision Inspector */}
+        <section className="panel">
+          <div className="panel-header">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <FileText size={15} style={{ color: 'var(--accent)' }} />
+              <h3 className="panel-title">
+                {selectedDecision ? `Decision Detail: ${selectedDecision.id}` : 'Select a Decision'}
+              </h3>
+            </div>
+            {selectedDecision && (
+              <span className={`badge ${selectedDecision.verdict === 'allow' ? 'badge-allow' : 'badge-deny'}`}>
+                {selectedDecision.verdict} ({selectedDecision.mode})
               </span>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', marginBottom: '16px', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>
-              <div style={{ padding: '10px 14px', background: 'rgba(6, 10, 18, 0.7)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                <div style={{ color: 'var(--text-muted)' }}>Image Subject:</div>
-                <div style={{ color: 'var(--text-primary)', fontWeight: '600', marginTop: '2px', wordBreak: 'break-all' }}>
-                  {selectedDecision.image}
-                </div>
-              </div>
-              <div style={{ padding: '10px 14px', background: 'rgba(6, 10, 18, 0.7)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                <div style={{ color: 'var(--text-muted)' }}>Digest:</div>
-                <div style={{ color: 'var(--text-primary)', fontWeight: '600', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {selectedDecision.digest}
-                </div>
-              </div>
-              <div style={{ padding: '10px 14px', background: 'rgba(6, 10, 18, 0.7)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                <div style={{ color: 'var(--text-muted)' }}>Trust Score:</div>
-                <div style={{ color: selectedDecision.trustScore >= 70 ? '#34d399' : '#fb7185', fontWeight: '700', fontSize: '16px', marginTop: '2px' }}>
-                  {selectedDecision.trustScore} / 100
-                </div>
-              </div>
-            </div>
-
-            {selectedDecision.failedRule ? (
-              <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(244, 63, 94, 0.12)', border: '1px solid rgba(244, 63, 94, 0.35)', fontSize: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#fb7185', fontWeight: '700', marginBottom: '4px' }}>
-                  <AlertTriangle size={16} /> Rule Violation: {selectedDecision.failedRule}
-                </div>
-                <div style={{ color: 'var(--text-secondary)', marginBottom: '8px' }}>
-                  <strong>Reason:</strong> {selectedDecision.reason}
-                </div>
-                <div style={{ color: '#34d399', fontFamily: 'var(--font-mono)' }}>
-                  <strong>Remediation:</strong> {selectedDecision.remediation}
-                </div>
-              </div>
-            ) : (
-              <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.35)', fontSize: '12px', color: '#34d399', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <CheckCircle2 size={16} />
-                All 8 mandatory supply chain policy rules evaluated and passed successfully. Zero exemptions required.
-              </div>
             )}
           </div>
-        )}
-      </section>
+
+          {selectedDecision && (
+            <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                <div>
+                  <span style={{ color: 'var(--text-muted)' }}>Subject: </span>
+                  <span className="mono" style={{ color: 'var(--text-primary)', wordBreak: 'break-all' }}>
+                    {selectedDecision.image}
+                  </span>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--text-muted)' }}>Digest: </span>
+                  <span className="mono" style={{ color: 'var(--text-secondary)', wordBreak: 'break-all' }}>
+                    {selectedDecision.digest}
+                  </span>
+                </div>
+              </div>
+
+              {selectedDecision.failedRule ? (
+                <div className="notice-bar notice-deny" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+                  <div style={{ fontWeight: 600 }}>Failed Gate: {selectedDecision.failedRule}</div>
+                  <div>{selectedDecision.reason}</div>
+                  {selectedDecision.remediation && (
+                    <div className="mono" style={{ fontSize: '11.5px', color: '#86efac' }}>
+                      Remediation: {selectedDecision.remediation}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="notice-bar notice-allow">
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <CheckCircle2 size={15} /> All mandatory fail-closed Rego v1 gates passed.
+                  </span>
+                </div>
+              )}
+
+              {selectedDecision.rulesEvaluated && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
+                    Rule Evaluation Trace
+                  </div>
+                  {selectedDecision.rulesEvaluated.map((r) => (
+                    <div
+                      key={r.name}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '6px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        background: 'var(--bg-code)',
+                        border: '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      <span className="mono" style={{ fontSize: '12px', color: 'var(--text-primary)' }}>
+                        {r.name}
+                      </span>
+                      <span className={`badge ${r.status === 'pass' ? 'badge-allow' : 'badge-deny'}`}>
+                        {r.status === 'pass' ? <CheckCircle2 size={10} /> : <XCircle size={10} />}
+                        {r.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 };

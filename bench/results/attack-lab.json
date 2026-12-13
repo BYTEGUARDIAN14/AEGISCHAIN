@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-13T06:16:59Z",
+  "timestamp": "2026-12-13T06:43:54Z",
   "platform": "AegisChain Software Supply Chain Trust Platform",
   "total_scenarios": 14,
   "passed": 14,
@@ -14,7 +14,7 @@
       "actual_verdict": "allow",
       "rule_evaluated": "all_rules",
       "evidence": "SLSA L3 + Keyless Cosign + SBOM + Trivy Scan + Clean VEX",
-      "latency_ms": 0.57,
+      "latency_ms": 0,
       "status": "PASS"
     },
     {
@@ -102,7 +102,7 @@
       "actual_verdict": "deny",
       "rule_evaluated": "dependency_risk_gate",
       "evidence": "Risk score 100/100: postinstall script exfiltrates AWS_SECRET_ACCESS_KEY",
-      "latency_ms": 1.054,
+      "latency_ms": 1.667,
       "status": "PASS"
     },
     {
@@ -133,9 +133,9 @@
       "incident_mirrored": "Adversary Downgrade Attack to Signed-but-Vulnerable Legacy Build",
       "expected_verdict": "deny",
       "actual_verdict": "deny",
-      "rule_evaluated": "freshness",
-      "evidence": "Image build age exceeds 30-day limit and violates anti-rollback constraint",
-      "latency_ms": 0.526,
+      "rule_evaluated": "rollback_detected",
+      "evidence": "Image build age exceeds 30-day limit (build_too_old) and violates anti-rollback constraint (rollback_detected)",
+      "latency_ms": 0,
       "status": "PASS"
     },
     {
@@ -146,7 +146,7 @@
       "actual_verdict": "Tamper detected at record index 1 (hash chain mismatch)",
       "rule_evaluated": "ledger_integrity",
       "evidence": "Cryptographic hash chain broken: prev_hash mismatch on modified record",
-      "latency_ms": 6.277,
+      "latency_ms": 0.561,
       "status": "PASS"
     },
     {
@@ -157,7 +157,7 @@
       "actual_verdict": "Enforce: deny / Audit: deny (mode=audit)",
       "rule_evaluated": "circuit_breaker",
       "evidence": "Protected namespaces fail closed; staging generates audit metrics",
-      "latency_ms": 1.153,
+      "latency_ms": 1.179,
       "status": "PASS"
     }
   ]

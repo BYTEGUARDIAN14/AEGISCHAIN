@@ -9,6 +9,8 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"encoding/pem"
+	"crypto/x509"
 	"fmt"
 	"io"
 	"log"
@@ -17,14 +19,20 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/byteaegis/aegischain/internal/ledger"
 	"github.com/google/go-containerregistry/pkg/name"
 	"github.com/google/go-containerregistry/pkg/registry"
+	v1 "github.com/google/go-containerregistry/pkg/v1"
+	"github.com/google/go-containerregistry/pkg/v1/empty"
+	"github.com/google/go-containerregistry/pkg/v1/mutate"
 	"github.com/google/go-containerregistry/pkg/v1/random"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
+	"github.com/google/go-containerregistry/pkg/v1/static"
+	"github.com/google/go-containerregistry/pkg/v1/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -336,8 +344,8 @@ func TestAdmitThenRevokeDigestDenial(t *testing.T) {
 	targetDigest := "sha256:a1b2c3d4e5f60123456789abcdef0123456789abcdef0123456789abcdef0123"
 	imageRef := "localhost:5001/app@" + targetDigest
 
-	// 1. Seed valid admission in evaluation cache with policy version and key fingerprint
-	cacheKey := fmt.Sprintf("%s:%s:%s:%s", "prod", targetDigest, server.policyVersion, server.trustedKeyFingerprint)
+	// 1. Seed valid admission in evaluation cache with repo, digest, policy version, and key fingerprint
+	cacheKey := fmt.Sprintf("%s:%s:%s:%s:%s", "prod", "localhost:5001/app", targetDigest, server.policyVersion, server.trustedKeyFingerprint)
 	server.cacheEvaluation(cacheKey, "allow", 100, []ledger.RuleResult{
 		{ID: "signature_required", Result: "pass"},
 	}, nil)
@@ -602,5 +610,199 @@ func TestPersistenceAcrossRestartAndTrustPolicyThreshold(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "sha256:aaaa", srv2.admittedTags["127.0.0.1:5001/persisted-app:v1"])
 	assert.True(t, srv2.admittedBuildTimes["prod:127.0.0.1:5001/persisted-app"].Equal(newerTime))
+}
+
+func TestFailClosedPrecedencePURLAndTrustPolicy(t *testing.T) {
+	// 1. PURL ecosystem extraction avoids blind npm fallback
+	assert.Equal(t, "pypi", ecosystemFromPURL("pkg:pypi/requests@2.31.0"))
+	assert.Equal(t, "go", ecosystemFromPURL("pkg:golang/stdlib@1.23.2"))
+	assert.Equal(t, "deb", ecosystemFromPURL("pkg:deb/debian/base-files@13.8"))
+	assert.Equal(t, "npm", ecosystemFromPURL("pkg:npm/%40types/node@20.0.0"))
+	assert.Equal(t, "", ecosystemFromPURL(""))
+
+	// 2. Start in-memory OCI registry and generate fresh ECDSA signing keypair
+	regHandler := registry.New(registry.Logger(log.New(io.Discard, "", 0)))
+	regListener, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer regListener.Close()
+	regSrv := &http.Server{Handler: regHandler, ReadHeaderTimeout: 5 * time.Second}
+	go func() { _ = regSrv.Serve(regListener) }()
+	regAddr := regListener.Addr().String()
+
+	privKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	require.NoError(t, err)
+	pubDER, err := x509.MarshalPKIXPublicKey(&privKey.PublicKey)
+	require.NoError(t, err)
+	pubPEM := pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubDER})
+
+	tempDir := t.TempDir()
+	pubPath := filepath.Join(tempDir, "cosign.pub")
+	require.NoError(t, os.WriteFile(pubPath, pubPEM, 0600))
+	certFile := filepath.Join(tempDir, "tls.crt")
+	keyFile := filepath.Join(tempDir, "tls.key")
+	_, err = GenerateSelfSignedCert(certFile, keyFile)
+	require.NoError(t, err)
+
+	ctx := context.Background()
+	cfg := Config{
+		Port:              "8443",
+		TLSCertFile:       certFile,
+		TLSKeyFile:        keyFile,
+		PoliciesDir:       filepath.Join("..", "..", "policies"),
+		DataDir:           filepath.Join("..", "..", "policies", "data"),
+		PublicKeyPath:     pubPath,
+		EnforceNamespaces: []string{"prod"},
+		DefaultMode:       "enforce",
+		Timeout:           5 * time.Second,
+		NamespacePolicies: map[string]NamespaceTrustPolicy{
+			"custom-ns": {
+				Mode:                   "enforce",
+				MaxDependencyRiskScore: 65,
+				MaxImageAgeDays:        30,
+				AllowedIssuers:         []string{"https://token.actions.githubusercontent.com"},
+				AllowedIdentities:      []string{`^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/sample-app-release\.yml@refs/heads/main$`},
+			},
+		},
+	}
+	srv, err := NewAdmissionServer(ctx, cfg)
+	require.NoError(t, err)
+
+	// Verify TrustPolicy issuer/identity lookup
+	customPol := srv.getNamespacePolicy(ctx, "custom-ns")
+	assert.Equal(t, []string{`^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/sample-app-release\.yml@refs/heads/main$`}, customPol.AllowedIdentities)
+	assert.True(t, identityAllowed("https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/sample-app-release.yml@refs/heads/main", customPol.AllowedIdentities))
+	assert.False(t, identityAllowed("https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/other.yml@refs/heads/main", customPol.AllowedIdentities))
+
+	// Helper to push an image with optional malicious labels/created timestamp
+	pushLabeledImage := func(imgRef string, labels map[string]string, created time.Time) string {
+		baseImg, err := random.Image(512, 1)
+		require.NoError(t, err)
+		cfgFile, err := baseImg.ConfigFile()
+		require.NoError(t, err)
+		cfgFile.Config.Labels = labels
+		cfgFile.Created = v1.Time{Time: created}
+		modImg, err := mutate.ConfigFile(baseImg, cfgFile)
+		require.NoError(t, err)
+		parsed, err := name.ParseReference(imgRef, name.Insecure)
+		require.NoError(t, err)
+		require.NoError(t, remote.Write(parsed, modImg))
+		d, err := modImg.Digest()
+		require.NoError(t, err)
+		return d.String()
+	}
+
+	signImage := func(repo, imgDigest string, extraOpt map[string]any) {
+		payload := CosignSignaturePayload{}
+		payload.Critical.Type = "cosign container image signature"
+		payload.Critical.Image.DockerManifestDigest = imgDigest
+		payload.Critical.Identity.DockerReference = repo
+		payload.Optional = extraOpt
+		pBytes, _ := json.Marshal(payload)
+		h := sha256.Sum256(pBytes)
+		sig, err := ecdsa.SignASN1(rand.Reader, privKey, h[:])
+		require.NoError(t, err)
+
+		layer := static.NewLayer(pBytes, types.MediaType("application/vnd.dev.cosign.simplesigning.v1+json"))
+		sigImg, err := mutate.Append(empty.Image, mutate.Addendum{
+			Layer: layer,
+			Annotations: map[string]string{
+				"dev.cosignproject.cosign/signature": base64.StdEncoding.EncodeToString(sig),
+			},
+		})
+		require.NoError(t, err)
+		sigTag := fmt.Sprintf("%s:sha256-%s.sig", repo, strings.TrimPrefix(imgDigest, "sha256:"))
+		sigRef, err := name.ParseReference(sigTag, name.Insecure)
+		require.NoError(t, err)
+		require.NoError(t, remote.Write(sigRef, sigImg))
+	}
+
+	makeSignedDSSELayer := func(payload []byte) v1.Layer {
+		pt := "application/vnd.in-toto+json"
+		pae := dssePAE(pt, payload)
+		h := sha256.Sum256(pae)
+		sig, err := ecdsa.SignASN1(rand.Reader, privKey, h[:])
+		require.NoError(t, err)
+		env := DSSEEnvelope{
+			PayloadType: pt,
+			Payload:     base64.StdEncoding.EncodeToString(payload),
+		}
+		env.Signatures = []struct {
+			KeyID string `json:"keyid"`
+			Sig   string `json:"sig"`
+		}{{KeyID: "test", Sig: base64.StdEncoding.EncodeToString(sig)}}
+		b, _ := json.Marshal(env)
+		return static.NewLayer(b, types.MediaType("application/vnd.dsse.envelope.v1+json"))
+	}
+
+	// 3. Provenance MUST take precedence over malicious image labels and stale OCI created time
+	repoPrec := fmt.Sprintf("%s/slsa-precedence", regAddr)
+	imgRefPrec := repoPrec + ":v1"
+	staleTime := time.Now().UTC().Add(-90 * 24 * time.Hour)
+	digestPrec := pushLabeledImage(imgRefPrec, map[string]string{
+		"org.opencontainers.image.base.digest": "sha256:badbadbadbadbadbadbadbadbadbadbadbadbadbadbadbadbadbadbadbadbadb",
+	}, staleTime)
+	signImage(repoPrec, digestPrec, map[string]any{
+		"base_image_digest": "sha256:badsigner0000000000000000000000000000000000000000000000000000000",
+		"built_at":          staleTime.Format(time.RFC3339),
+	})
+
+	freshTime := time.Now().UTC().Add(-5 * time.Minute).Format(time.RFC3339)
+	slsaStmt, _ := json.Marshal(map[string]any{
+		"_type":         "https://in-toto.io/Statement/v1",
+		"subject":       []map[string]any{{"name": "app", "digest": map[string]string{"sha256": strings.TrimPrefix(digestPrec, "sha256:")}}},
+		"predicateType": "https://slsa.dev/provenance/v1",
+		"predicate": map[string]any{
+			"buildDefinition": map[string]any{
+				"externalParameters":   map[string]any{"workflow": map[string]string{"repository": "https://github.com/BYTEGUARDIAN14/aegischain", "ref": "refs/heads/main"}},
+				"resolvedDependencies": []map[string]any{{"uri": "gcr.io/distroless/static:nonroot", "digest": map[string]string{"sha256": "e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3"}}},
+			},
+			"runDetails": map[string]any{
+				"builder":  map[string]string{"id": "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0"},
+				"metadata": map[string]string{"finishedOn": freshTime},
+			},
+		},
+	})
+	sbomStmt, _ := json.Marshal(map[string]any{
+		"_type":         "https://in-toto.io/Statement/v1",
+		"subject":       []map[string]any{{"name": "app", "digest": map[string]string{"sha256": strings.TrimPrefix(digestPrec, "sha256:")}}},
+		"predicateType": "https://cyclonedx.org/schema",
+		"predicate": map[string]any{
+			"bomFormat":   "CycloneDX",
+			"specVersion": "1.5",
+			"components":  []map[string]any{{"name": "stdlib", "purl": "pkg:golang/stdlib@1.23.2", "version": "1.23.2"}},
+		},
+	})
+	vulnStmt, _ := json.Marshal(map[string]any{
+		"_type":         "https://in-toto.io/Statement/v1",
+		"subject":       []map[string]any{{"name": "app", "digest": map[string]string{"sha256": strings.TrimPrefix(digestPrec, "sha256:")}}},
+		"predicateType": "https://cosign.sigstore.dev/attestation/vuln/v1",
+		"predicate":     map[string]any{"vulnerabilities": []any{}},
+	})
+	attImg, err := mutate.AppendLayers(empty.Image, makeSignedDSSELayer(slsaStmt), makeSignedDSSELayer(sbomStmt), makeSignedDSSELayer(vulnStmt))
+	require.NoError(t, err)
+	attTag := fmt.Sprintf("%s:sha256-%s.att", repoPrec, strings.TrimPrefix(digestPrec, "sha256:"))
+	attRef, err := name.ParseReference(attTag, name.Insecure)
+	require.NoError(t, err)
+	require.NoError(t, remote.Write(attRef, attImg))
+
+	verdict, _, _, _, evalErr := srv.evaluateContainerWithDigest(ctx, imgRefPrec, "prod", WorkloadMeta{Name: "app"})
+	require.NoError(t, evalErr)
+	assert.Equal(t, "allow", verdict, "SLSA provenance must override stale OCI timestamps and unapproved labels/annotations")
+
+	// 4. Corrupt JSON payload inside a validly signed DSSE envelope MUST deny fail-closed (attestation_unparseable)
+	repoCorrupt := fmt.Sprintf("%s/corrupt-stmt", regAddr)
+	imgRefCorrupt := repoCorrupt + ":v1"
+	digestCorrupt := pushLabeledImage(imgRefCorrupt, nil, time.Now().UTC())
+	signImage(repoCorrupt, digestCorrupt, nil)
+	corruptImg, err := mutate.AppendLayers(empty.Image, makeSignedDSSELayer([]byte(`{corrupt-json-statement`)))
+	require.NoError(t, err)
+	attRefCorrupt, err := name.ParseReference(fmt.Sprintf("%s:sha256-%s.att", repoCorrupt, strings.TrimPrefix(digestCorrupt, "sha256:")), name.Insecure)
+	require.NoError(t, err)
+	require.NoError(t, remote.Write(attRefCorrupt, corruptImg))
+
+	verdictC, _, rulesC, _, _ := srv.evaluateContainerWithDigest(ctx, imgRefCorrupt, "prod", WorkloadMeta{Name: "app"})
+	assert.Equal(t, "deny", verdictC)
+	require.NotEmpty(t, rulesC)
+	assert.Equal(t, "attestation_unparseable", rulesC[0].ID)
 }
 

@@ -1,151 +1,154 @@
-import { Code2 } from 'lucide-react';
+import { Code2, KeyRound, ShieldCheck } from 'lucide-react';
+import { type PolicyExemption, type PolicyRuleInfo } from '../types';
 
-export const PolicyWaiversTab = () => {
+interface PolicyWaiversTabProps {
+  rules: PolicyRuleInfo[];
+  exemptions: PolicyExemption[];
+  apiOffline: boolean;
+}
+
+export const PolicyWaiversTab = ({ rules, exemptions, apiOffline }: PolicyWaiversTabProps) => {
   return (
-    <main className="space-y-6" id="view-policies">
-      <section className="glass-panel" style={{ padding: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
+    <main style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} id="view-policies">
+      <section className="panel">
+        <div className="panel-header">
           <div>
-            <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
-              Active OPA Rego v1 Policies
-            </h2>
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              Embedded Open Policy Agent decision rules enforcing admission criteria
+            <h2 className="panel-title">Active OPA Rego v1 Policies</h2>
+            <p className="panel-subtitle">
+              Fail-closed gates evaluated on every AdmissionReview ({apiOffline ? 'local fixture' : 'hydrated from /api/v1/policies'})
             </p>
           </div>
-          <span className="pill pill-verified">POLICY VERSION: v1.0.0 (97.4% TEST COVERAGE)</span>
+          <span className="badge badge-info">POLICY v1.0.0 &bull; OPA TEST 26/26</span>
         </div>
 
-        <div className="table-container">
-          <table>
+        <div className="table-wrap">
+          <table className="data-table">
             <thead>
               <tr>
                 <th>Rule ID</th>
                 <th>Severity</th>
-                <th>Enforcement Action</th>
+                <th>Enforcement</th>
                 <th>Description</th>
-                <th>Status</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '600' }}>signature_required</td>
-                <td><span className="pill pill-deny">CRITICAL</span></td>
-                <td><span className="mono-text">FAIL_CLOSED</span></td>
-                <td>Valid Sigstore keyless signature bound to trusted GitHub Actions workflow identity</td>
-                <td><span className="pill pill-allow">ACTIVE</span></td>
-              </tr>
-              <tr>
-                <td className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '600' }}>provenance_required</td>
-                <td><span className="pill pill-deny">CRITICAL</span></td>
-                <td><span className="mono-text">FAIL_CLOSED</span></td>
-                <td>SLSA Build Level 3 provenance from approved container generator with matching subject digest</td>
-                <td><span className="pill pill-allow">ACTIVE</span></td>
-              </tr>
-              <tr>
-                <td className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '600' }}>sbom_required</td>
-                <td><span className="pill pill-audit">HIGH</span></td>
-                <td><span className="mono-text">FAIL_CLOSED</span></td>
-                <td>CycloneDX or SPDX SBOM attestation present and parseable with non-empty component set</td>
-                <td><span className="pill pill-allow">ACTIVE</span></td>
-              </tr>
-              <tr>
-                <td className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '600' }}>vulnerability_gate</td>
-                <td><span className="pill pill-deny">CRITICAL</span></td>
-                <td><span className="mono-text">FAIL_CLOSED</span></td>
-                <td>Zero unwaived critical vulnerabilities; CISA KEV entries strictly block unless signed VEX is provided</td>
-                <td><span className="pill pill-allow">ACTIVE</span></td>
-              </tr>
-              <tr>
-                <td className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '600' }}>base_image_allowlist</td>
-                <td><span className="pill pill-audit">HIGH</span></td>
-                <td><span className="mono-text">FAIL_CLOSED</span></td>
-                <td>Base image digest must come from approved Google Distroless or Chainguard allowlists</td>
-                <td><span className="pill pill-allow">ACTIVE</span></td>
-              </tr>
-              <tr>
-                <td className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '600' }}>dependency_risk_gate</td>
-                <td><span className="pill pill-audit">HIGH</span></td>
-                <td><span className="mono-text">FAIL_CLOSED</span></td>
-                <td>Dependency risk score must not exceed namespace threshold (65); malicious packages hard block</td>
-                <td><span className="pill pill-allow">ACTIVE</span></td>
-              </tr>
-              <tr>
-                <td className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '600' }}>freshness</td>
-                <td><span className="pill pill-allow">MEDIUM</span></td>
-                <td><span className="mono-text">AUDIT_FAIL</span></td>
-                <td>Image build timestamp within 30 days and anti-rollback constraint enforced against deployed versions</td>
-                <td><span className="pill pill-allow">ACTIVE</span></td>
-              </tr>
-              <tr>
-                <td className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '600' }}>privileged_workload_extra_scrutiny</td>
-                <td><span className="pill pill-deny">CRITICAL</span></td>
-                <td><span className="mono-text">FAIL_CLOSED</span></td>
-                <td>Stricter authorization requirements and attestation check for privileged, hostNetwork, or hostPath pods</td>
-                <td><span className="pill pill-allow">ACTIVE</span></td>
-              </tr>
+              {rules.map((r) => (
+                <tr key={r.id}>
+                  <td className="mono" style={{ color: '#7dd3fc', fontWeight: 600 }}>{r.id}</td>
+                  <td>
+                    <span className={`badge ${r.severity === 'CRITICAL' ? 'badge-deny' : r.severity === 'HIGH' ? 'badge-warn' : 'badge-neutral'}`}>
+                      {r.severity}
+                    </span>
+                  </td>
+                  <td className="mono">{r.enforcement}</td>
+                  <td>{r.description}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       </section>
 
-      {/* Embedded Rego Code Viewer Preview */}
-      <section className="glass-panel" style={{ padding: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <Code2 size={18} className="text-cyan-400" />
-          <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
-            Production OPA Rego v1 Source Code Sample: policies/rego/signature_required.rego
-          </h3>
-        </div>
-        <pre className="rego-code-box">
-          <span className="rego-comment"># AegisChain OPA Rego v1 Policy: signature_required</span>{'\n'}
-          <span className="rego-keyword">package</span> <span className="rego-pkg">aegischain.policy.signature_required</span>{'\n\n'}
-          <span className="rego-keyword">import</span> rego.v1{'\n\n'}
-          <span className="rego-keyword">default</span> allow := <span className="rego-keyword">false</span>{'\n\n'}
-          allow <span className="rego-keyword">if</span> {'{'}{'\n'}
-          {'  '}<span className="rego-comment"># Rule evaluates verified Cosign signatures bound to Rekor</span>{'\n'}
-          {'  count(input.signatures) > 0'}{'\n'}
-          {'  some sig in input.signatures'}{'\n'}
-          {'  sig.verified == true'}{'\n'}
-          {'  sig.rekor_log_id != ""'}{'\n'}
-          {'}'}{'\n\n'}
-          deny <span className="rego-keyword">contains</span> msg <span className="rego-keyword">if</span> {'{'}{'\n'}
-          {'  not allow'}{'\n'}
-          {'  msg := "Artifact has zero valid cryptographic signatures from approved identity"'}{'\n'}
-          {'}'}
-        </pre>
-      </section>
-
-      {/* Platform Exemptions */}
-      <section className="glass-panel" style={{ padding: '24px' }}>
-        <h3 style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '4px' }}>
-          Registered Policy Exemptions & Waivers
-        </h3>
-        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-          Time-limited waivers tracked as versioned data. Expired exemptions fail CI gates automatically.
-        </p>
-
-        <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(10, 15, 26, 0.7)', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
+      <div className="equal-two-col">
+        {/* Accurate Rego v1 Excerpt */}
+        <section className="panel">
+          <div className="panel-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="mono-text" style={{ color: 'var(--color-cyan)', fontWeight: '700', fontSize: '13px' }}>
-                EX-2026-BASELINE
-              </span>
-              <span className="pill pill-allow">ACTIVE (NON-EXPIRED)</span>
+              <Code2 size={15} style={{ color: 'var(--accent)' }} />
+              <h3 className="panel-title">policies/rego/trust.rego (Excerpts)</h3>
             </div>
-            <div style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '4px' }}>
-              Owner: security@byteaegis.in &bull; Scope: staging namespace
-            </div>
-            <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginTop: '2px' }}>
-              Reason: Baseline platform exemption template with non-expired timestamp
-            </div>
+            <span className="badge badge-neutral">Rego v1</span>
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Expiration Date</div>
-            <div className="mono-text" style={{ color: '#34d399', fontWeight: '700' }}>2027-12-31T23:59:59Z</div>
+          <div className="panel-body">
+            <pre className="code-well">
+              <span className="rego-kw">package</span> <span className="rego-pkg">aegischain.trust</span>{'\n'}
+              <span className="rego-kw">import</span> rego.v1{'\n\n'}
+              is_valid_signature <span className="rego-kw">if</span> {'{'}{'\n'}
+              {'  '}input.signature.valid == <span className="rego-kw">true</span>{'\n'}
+              {'  '}input.signature.mode == <span className="rego-str">"keyless"</span>{'\n'}
+              {'  '}pol := object.get(input, <span className="rego-str">"policy"</span>, {'{}'}){'\n'}
+              {'  '}input.signature.issuer <span className="rego-kw">in</span> object.get(pol, <span className="rego-str">"allowed_issuers"</span>, []){'\n'}
+              {'  '}<span className="rego-kw">some</span> pat <span className="rego-kw">in</span> object.get(pol, <span className="rego-str">"allowed_identities"</span>, []){'\n'}
+              {'  '}regex.match(pat, input.signature.identity){'\n'}
+              {'}'}{'\n\n'}
+              <span className="rego-comment"># Fail-closed: unscanned or corrupt vuln attestations deny</span>{'\n'}
+              vex_grants_waiver(vex) <span className="rego-kw">if</span> {'{'}{'\n'}
+              {'  '}vex.status <span className="rego-kw">in</span> [<span className="rego-str">"not_affected"</span>, <span className="rego-str">"fixed"</span>]{'\n'}
+              {'  '}vex.signed == <span className="rego-kw">true</span>{'\n'}
+              {'}'}
+            </pre>
           </div>
+        </section>
+
+        {/* Namespace TrustPolicy OIDC Pinning + Exemptions */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <section className="panel">
+            <div className="panel-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <KeyRound size={15} style={{ color: 'var(--accent)' }} />
+                <h3 className="panel-title">Namespace TrustPolicy OIDC Bindings</h3>
+              </div>
+              <span className="badge badge-allow">CRD SCOPED</span>
+            </div>
+            <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px' }}>
+              <div>
+                <div style={{ color: 'var(--text-muted)', marginBottom: '2px' }}>allowedIssuers</div>
+                <div className="mono" style={{ padding: '6px 10px', background: 'var(--bg-code)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
+                  https://token.actions.githubusercontent.com
+                </div>
+              </div>
+              <div>
+                <div style={{ color: 'var(--text-muted)', marginBottom: '2px' }}>allowedIdentities (sample-app workflows)</div>
+                <div className="mono" style={{ padding: '6px 10px', background: 'var(--bg-code)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', wordBreak: 'break-all' }}>
+                  ^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/(reusable-secure-pipeline|sample-app-release)\.yml@refs/heads/main$
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <ShieldCheck size={15} style={{ color: 'var(--signal-allow)' }} />
+                <h3 className="panel-title">Registered Exemptions &amp; Waivers</h3>
+              </div>
+              <span className="badge badge-neutral">{exemptions.length} Active</span>
+            </div>
+            <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {exemptions.map((ex) => (
+                <div
+                  key={ex.id}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--bg-code)',
+                    border: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span className="mono" style={{ color: '#7dd3fc', fontWeight: 600 }}>{ex.id}</span>
+                      <span className="badge badge-allow">NON-EXPIRED</span>
+                    </div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '3px' }}>
+                      Owner: {ex.owner} {ex.scope?.namespace ? `• Scope: ${ex.scope.namespace}` : ''}
+                    </div>
+                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{ex.reason}</div>
+                  </div>
+                  <div className="mono" style={{ fontSize: '11.5px', color: 'var(--signal-allow)' }}>
+                    exp: {ex.expires_at}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </main>
   );
 };

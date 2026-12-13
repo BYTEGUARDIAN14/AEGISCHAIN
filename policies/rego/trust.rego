@@ -34,7 +34,8 @@ decision := {
 		rule_vulnerability_gate,
 		rule_base_image_allowlist,
 		rule_dependency_risk_gate,
-		rule_freshness,
+		rule_build_too_old,
+		rule_rollback_detected,
 		rule_privileged_workload_extra_scrutiny,
 	]
 
@@ -47,7 +48,7 @@ determine_verdict(failed) := "allow" if {
 	count(failed) == 0
 } else := "deny"
 
-# Rule 1: signature_required (no assumed mode, issuer, or identity; keyless pinned to exact release workflow path and ref)
+# Rule 1: signature_required (keyless issuer and identity patterns supplied via namespace TrustPolicy)
 rule_signature_required := {
 	"id": "signature_required",
 	"result": "pass",
@@ -57,8 +58,8 @@ rule_signature_required := {
 } else := {
 	"id": "signature_required",
 	"result": "fail",
-	"reason": "Valid signature from trusted key or pinned release workflow identity not found",
-	"remediation": "Sign image using authorized release key or GitHub Actions release-slsa3.yml OIDC workflow",
+	"reason": "Valid signature from trusted key or namespace TrustPolicy keyless workflow identity not found",
+	"remediation": "Sign image using authorized key or GitHub Actions OIDC workflow permitted by the namespace TrustPolicy",
 }
 
 is_valid_signature if {
@@ -69,8 +70,14 @@ is_valid_signature if {
 is_valid_signature if {
 	input.signature.valid == true
 	input.signature.mode == "keyless"
-	input.signature.issuer == "https://token.actions.githubusercontent.com"
-	regex.match("^https://github\\.com/BYTEGUARDIAN14/AEGISCHAIN/\\.github/workflows/release-slsa3\\.yml@(refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+|refs/heads/main)$", input.signature.identity)
+	pol := object.get(input, "policy", {})
+	allowed_issuers := object.get(pol, "allowed_issuers", [])
+	allowed_identities := object.get(pol, "allowed_identities", [])
+	count(allowed_issuers) > 0
+	count(allowed_identities) > 0
+	input.signature.issuer in allowed_issuers
+	some pat in allowed_identities
+	regex.match(pat, input.signature.identity)
 }
 
 # Rule 2: provenance_required (builder/repo derived from namespace TrustPolicy when supplied)
@@ -95,6 +102,13 @@ source_repo_matches(repo) if {
 }
 
 rule_provenance_required := {
+	"id": "provenance_unparseable",
+	"result": "fail",
+	"reason": "SLSA provenance attestation is corrupt or unparseable",
+	"remediation": "Regenerate valid JSON SLSA Build L3 provenance via slsa-github-generator",
+} if {
+	object.get(object.get(input, "provenance", {}), "unparseable", false) == true
+} else := {
 	"id": "provenance_required",
 	"result": "pass",
 	"evidence": [input.provenance.builder_id, input.provenance.source_repo],
@@ -111,8 +125,15 @@ rule_provenance_required := {
 	"remediation": "Generate SLSA Build L3 provenance using slsa-github-generator bound to the image digest",
 }
 
-# Rule 3: sbom_required / sbom_empty
+# Rule 3: sbom_required / sbom_empty / sbom_unparseable
 rule_sbom_required := {
+	"id": "sbom_unparseable",
+	"result": "fail",
+	"reason": "CycloneDX or SPDX SBOM attestation is malformed or unparseable",
+	"remediation": "Generate a valid JSON CycloneDX or SPDX SBOM attestation via Syft",
+} if {
+	object.get(object.get(input, "sbom", {}), "unparseable", false) == true
+} else := {
 	"id": "sbom_required",
 	"result": "pass",
 	"evidence": [sprintf("components:%d", [input.sbom.component_count])],
@@ -134,8 +155,29 @@ rule_sbom_required := {
 	"remediation": "Generate and attest CycloneDX JSON SBOM via Syft",
 }
 
-# Rule 4: vulnerability_gate / vulnerability_vex_mismatch
+# Rule 4: vulnerability_gate / vuln_scan_missing / vuln_scan_unparseable / vex_unparseable / vulnerability_vex_not_waived / vulnerability_vex_mismatch
 rule_vulnerability_gate := {
+	"id": "vuln_scan_unparseable",
+	"result": "fail",
+	"reason": "Vulnerability scan attestation is malformed or unparseable",
+	"remediation": "Re-scan image with Trivy or Grype and attach a valid vulnerability scan JSON attestation",
+} if {
+	object.get(object.get(input, "vulnerability_scan", {}), "unparseable", false) == true
+} else := {
+	"id": "vuln_scan_missing",
+	"result": "fail",
+	"reason": "Vulnerability scan attestation is missing; unscanned artifacts cannot be assumed clean",
+	"remediation": "Run Trivy or Grype and attach a signed vulnerability scan attestation to the image",
+} if {
+	object.get(object.get(input, "vulnerability_scan", {}), "present", false) != true
+} else := {
+	"id": "vex_unparseable",
+	"result": "fail",
+	"reason": "OpenVEX attestation is malformed or unparseable",
+	"remediation": "Publish a valid OpenVEX v0.2.0 JSON attestation",
+} if {
+	object.get(object.get(input, "vulnerability_scan", {}), "vex_unparseable", false) == true
+} else := {
 	"id": "vulnerability_gate",
 	"result": "pass",
 	"evidence": [sprintf("unwaived_critical:%d", [count(unwaived_criticals)])],
@@ -143,9 +185,16 @@ rule_vulnerability_gate := {
 	count(unwaived_criticals) == 0
 	count(kev_vulnerabilities) == 0
 } else := {
+	"id": "vulnerability_vex_not_waived",
+	"result": "fail",
+	"reason": sprintf("OpenVEX statement for active CVE(s) does not have signed status not_affected/fixed (%d active critical, %d KEV)", [count(unwaived_criticals), count(kev_vulnerabilities)]),
+	"remediation": "Provide a DSSE-verified OpenVEX statement with status 'not_affected' or 'fixed' for the affected CVE, or upgrade the package",
+} if {
+	has_non_waiving_vex_for_active_cve
+} else := {
 	"id": "vulnerability_vex_mismatch",
 	"result": "fail",
-	"reason": sprintf("Signed OpenVEX statements provided (%d) did not waive active critical (%d) or KEV (%d) findings", [count(object.get(input, "vex_statements", [])), count(unwaived_criticals), count(kev_vulnerabilities)]),
+	"reason": sprintf("Signed OpenVEX statements provided (%d) did not match active critical (%d) or KEV (%d) findings", [count(object.get(input, "vex_statements", [])), count(unwaived_criticals), count(kev_vulnerabilities)]),
 	"remediation": "Publish a signed OpenVEX statement matching the exact unwaived CVE identifier or upgrade the vulnerable package",
 } if {
 	count(object.get(input, "vex_statements", [])) > 0
@@ -154,6 +203,21 @@ rule_vulnerability_gate := {
 	"result": "fail",
 	"reason": sprintf("Unwaived critical vulnerabilities (%d) or active KEV listed (%d)", [count(unwaived_criticals), count(kev_vulnerabilities)]),
 	"remediation": "Upgrade vulnerable components or publish a cryptographically signed OpenVEX not_affected waiver",
+}
+
+active_blocking_cves := {v.id |
+	some v in array.concat(unwaived_criticals, kev_vulnerabilities)
+}
+
+has_non_waiving_vex_for_active_cve if {
+	some vex in object.get(input, "vex_statements", [])
+	vex.cve in active_blocking_cves
+	not vex_grants_waiver(vex)
+}
+
+vex_grants_waiver(vex) if {
+	vex.status in ["not_affected", "fixed"]
+	vex.signed == true
 }
 
 unwaived_criticals := [v |
@@ -173,8 +237,7 @@ kev_vulnerabilities := [v |
 has_valid_vex(cve) if {
 	some vex in object.get(input, "vex_statements", [])
 	vex.cve == cve
-	vex.status in ["not_affected", "fixed"]
-	vex.signed == true
+	vex_grants_waiver(vex)
 }
 
 is_exempt(cve) if {
@@ -235,37 +298,53 @@ rule_dependency_risk_gate := {
 	"remediation": "Audit flagged dependencies for typosquatting, obfuscation, or suspicious postinstall scripts",
 }
 
-# Rule 7: freshness / build_time_missing (unknown build time must deny)
+# Rule 7: build_too_old / build_time_missing & Rule 8: rollback_detected
 max_age_hours := h if {
 	h := input.freshness.max_age_hours
 	is_number(h)
 	h > 0
 } else := 720
 
-rule_freshness := {
-	"id": "freshness",
-	"result": "pass",
-	"evidence": [sprintf("build_age_hours:%.1f", [build_age_hours])],
-} if {
-	built_at := object.get(input.freshness, "built_at", "")
+parsed_built_ns := ns if {
+	built_at := object.get(object.get(input, "freshness", {}), "built_at", "")
 	built_at != ""
-	build_age_hours <= max_age_hours
-	input.freshness.rollback == false
-} else := {
+	ns := time.parse_rfc3339_ns(built_at)
+}
+
+build_age_hours := (time.now_ns() - parsed_built_ns) / 3600000000000
+
+rule_build_too_old := {
 	"id": "build_time_missing",
 	"result": "fail",
 	"reason": "Image build timestamp is missing or unparseable from SLSA provenance and OCI config",
 	"remediation": "Emit SLSA Build L3 provenance runDetails.metadata.finishedOn/startedOn or OCI created timestamp",
 } if {
-	object.get(input.freshness, "built_at", "") == ""
+	not parsed_built_ns
 } else := {
-	"id": "freshness",
+	"id": "build_too_old",
+	"result": "pass",
+	"evidence": [sprintf("build_age_hours:%.1f", [build_age_hours])],
+} if {
+	build_age_hours <= max_age_hours
+} else := {
+	"id": "build_too_old",
 	"result": "fail",
-	"reason": sprintf("Image exceeds %v-hour build age limit or violates anti-rollback constraint", [max_age_hours]),
+	"reason": sprintf("Image build age (%.1f hours) exceeds %v-hour TrustPolicy limit", [build_age_hours, max_age_hours]),
 	"remediation": "Rebuild container image from latest source to refresh pipeline freshness",
 }
 
-build_age_hours := (time.now_ns() - time.parse_rfc3339_ns(input.freshness.built_at)) / 3600000000000
+rule_rollback_detected := {
+	"id": "rollback_detected",
+	"result": "pass",
+	"evidence": ["anti_rollback:verified"],
+} if {
+	object.get(input, "freshness", {}).rollback == false
+} else := {
+	"id": "rollback_detected",
+	"result": "fail",
+	"reason": "Anti-rollback violation: artifact build timestamp predates previously admitted deployment or rollback flag unknown",
+	"remediation": "Deploy an artifact built more recently than the currently admitted workload, or use signed break-glass approval",
+}
 
 # Rule 8: privileged_workload_extra_scrutiny
 rule_privileged_workload_extra_scrutiny := {

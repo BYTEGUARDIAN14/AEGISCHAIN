@@ -1,0 +1,57 @@
+{{- if .Values.policies.createTrustPolicies }}
+{{- $root := . }}
+{{- range .Values.policies.enforceNamespaces }}
+{{- if ne . "default" }}
+---
+apiVersion: aegischain.dev/v1alpha1
+kind: TrustPolicy
+metadata:
+  name: {{ . }}-strict-policy
+  namespace: {{ . }}
+spec:
+  mode: enforce
+  requireSignatures: true
+  allowedIssuers:
+    {{- toYaml $root.Values.policies.allowedIssuers | nindent 4 }}
+  allowedIdentities:
+    {{- toYaml $root.Values.policies.allowedIdentities | nindent 4 }}
+  requireProvenance: true
+  trustedBuilders:
+    {{- toYaml $root.Values.policies.trustedBuilders | nindent 4 }}
+  expectedSourceRepo: {{ $root.Values.policies.expectedSourceRepo | quote }}
+  requireSBOM: true
+  minSBOMComponents: 1
+  maxVulnerabilitySeverity: CRITICAL
+  blockKEV: true
+  maxDependencyRiskScore: 65
+  antiRollback: true
+  maxImageAgeDays: 30
+{{- end }}
+{{- end }}
+{{- range .Values.policies.auditNamespaces }}
+---
+apiVersion: aegischain.dev/v1alpha1
+kind: TrustPolicy
+metadata:
+  name: {{ . }}-audit-policy
+  namespace: {{ . }}
+spec:
+  mode: audit
+  requireSignatures: true
+  allowedIssuers:
+    {{- toYaml $root.Values.policies.allowedIssuers | nindent 4 }}
+  allowedIdentities:
+    {{- toYaml $root.Values.policies.allowedIdentities | nindent 4 }}
+  requireProvenance: true
+  trustedBuilders:
+    {{- toYaml $root.Values.policies.trustedBuilders | nindent 4 }}
+  expectedSourceRepo: {{ $root.Values.policies.expectedSourceRepo | quote }}
+  requireSBOM: true
+  minSBOMComponents: 1
+  maxVulnerabilitySeverity: CRITICAL
+  blockKEV: true
+  maxDependencyRiskScore: 65
+  antiRollback: true
+  maxImageAgeDays: 30
+{{- end }}
+{{- end }}

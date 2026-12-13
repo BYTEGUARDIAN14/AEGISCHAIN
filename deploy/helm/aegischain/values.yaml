@@ -28,6 +28,11 @@ service:
   type: ClusterIP
   port: 8443
 
+env: []
+# Example:
+#   - name: AEGISCHAIN_REGISTRY_MAP
+#     value: "localhost:5001=aegis-registry:5000"
+
 resources:
   limits:
     cpu: 500m
@@ -39,14 +44,24 @@ resources:
 webhook:
   failurePolicy: Fail
   timeoutSeconds: 5
+  publicKey: "/app/deploy/keys/cosign.pub"
+  stateFile: "/app/state/admission-state.json"
   certManager:
     enabled: true
 
 policies:
   enforceDefault: true
+  createTrustPolicies: false
   auditNamespaces:
     - staging
     - dev
   enforceNamespaces:
     - prod
     - default
+  allowedIssuers:
+    - "https://token.actions.githubusercontent.com"
+  allowedIdentities:
+    - '^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/(reusable-secure-pipeline|sample-app-release)\.yml@refs/heads/main$'
+  trustedBuilders:
+    - "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0"
+  expectedSourceRepo: "https://github.com/BYTEGUARDIAN14/aegischain"

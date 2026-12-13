@@ -101,30 +101,33 @@ The automated demo executes the following lifecycle steps against a live cluster
 
 ## Web Control Dashboard
 
-AegisChain includes a high-performance web dashboard built with React, TypeScript, and a modern CSS glassmorphism design system, providing platform security engineers with visual custody graphs, interactive admission simulation, and policy telemetry.
+AegisChain includes an engineering control console built with React 19 and TypeScript, wired live to the Go Trust Engine API (`:8081`), embedded OPA Rego v1 evaluator (`POST /api/v1/evaluate`), Python Dependency Risk Scorer (`POST /api/v1/score` -> `:8088`), and WebCrypto + server-side ledger proof verification (with an explicit `Offline: sample data` notice banner when backends are unreachable).
 
 ![AegisChain Dashboard Overview](docs/img/dashboard-overview.png)
-*AegisChain Control Dashboard Overview: Workload admission rates, blocked violations, mean trust score, and active policy version.*
+*AegisChain Control Console Overview: Live Trust Engine ledger feed (`:8081`), attack-lab summary, namespace `TrustPolicy` guardrails, real `kind` vs in-process latency table, and STRIDE control mapping.*
 
 ### Core Dashboard Capabilities
 
-- **Provenance DAG Explorer**: Visualizes the cryptographic chain of custody from developer Git commit to GitHub Actions runner, Cosign signature, in-toto attestations, and Kubernetes Pod deployment.
-- **Decision Ledger and Inspector**: Searchable and filterable archive of all admission decisions with cryptographic SHA-256 hash-chain verification and an interactive client-side tamper detection simulator for dry-run validation.
-- **Interactive Admission Simulator (Client-Side Simulated Playground)**: In-browser evaluation sandbox allowing operators to test clean workloads, tampered layers, unsigned images, and expired exemptions against active OPA Rego v1 policies without mutating live cluster state.
-- **Live Dependency Risk Scorer**: Interactive interface to test npm, PyPI, and Go packages for typosquatting (Damerau-Levenshtein), dependency confusion, and install-time AST script risks.
-- **Policy and Waivers Manager**: Real-time inventory of active OPA Rego v1 policies, namespace modes, and cryptographic OpenVEX waivers with expiration countdowns.
+- **Provenance Graph Explorer**: Interactive 7-stage Chain of Custody pipeline (Git commit -> CI OIDC workflow -> SLSA L3 provenance -> CycloneDX SBOM -> Vuln Scan + OpenVEX -> Signed OCI digest -> Kind cluster pod) with claim verification and raw JSON inspection.
+- **Decision Ledger & Hash Chain Inspector**: Append-only SHA-256 hash-chained decision ledger with interactive tamper injection, proof verification, and filterable decision explorer.
+- **Interactive Admission Simulator (`POST /api/v1/evaluate`)**: Evaluates real embedded OPA Rego v1 rules against clean, unsigned, missing vuln scan (`vuln_scan_missing`), `affected` OpenVEX (`vulnerability_vex_not_waived`), subject-mismatch, typosquat, stale build (`build_too_old`), and rollback (`rollback_detected`) presets, with inspectable `opaInput` JSON.
+- **Live Dependency Risk Scorer (`POST /api/v1/score`)**: Evaluates npm, PyPI, and Go packages with optional install-script (`postinstall` / `setup.py`) payloads, separating deterministic OSV `MAL-*` snapshot lookups from typosquat/confusion/AST heuristics.
+- **Policy & Waivers Governance (`GET /api/v1/policies`, `/api/v1/exemptions`)**: Displays all 9 fail-closed Rego v1 gates, `TrustPolicy` CRD OIDC identity bindings, and active non-expired exemptions.
 
 ![AegisChain Provenance Graph](docs/img/provenance-graph.png)
-*Cryptographic Supply Chain Provenance DAG: Verified chain of custody from source commit to production pod.*
+*Cryptographic Supply Chain Provenance Pipeline: 7-stage chain of custody with SLSA L3 verification claims and raw in-toto payload inspector.*
 
 ![AegisChain Decision Explorer](docs/img/decision-explorer.png)
-*Decision Explorer: Rule-by-rule evaluation, cryptographic evidence, and actionable remediation instructions.*
+*Decision Ledger & Hash Chain Inspector: SHA-256 hash chain continuity verification, tamper simulation, and filterable admission review explorer.*
 
 ![AegisChain Admission Simulator](docs/img/admission-simulator.png)
-*Admission Simulator: Interactive client-side simulated policy sandbox testing workloads against all eight OPA Rego v1 security gates.*
+*Interactive Policy Evaluator (`POST /api/v1/evaluate`): Live OPA Rego v1 denial on missing vulnerability scan attestation (`vuln_scan_missing`), rule-by-rule trace, and remediation.*
 
 ![AegisChain Dependency Risk Scorer](docs/img/risk-scorer.png)
-*Dependency Risk Scorer: Live heuristic analysis detecting typosquatting, dependency confusion, and AST script threats.*
+*Dependency Risk Scorer (`POST /api/v1/score`): Separate OSV `MAL-*` lookup vs heuristic AST/typosquat analysis alongside empirical corpus evaluation baselines.*
+
+![AegisChain Policy and Waivers](docs/img/policy-waivers.png)
+*Policy & Waivers Governance: Live hydrated fail-closed Rego v1 rules, `TrustPolicy` OIDC workflow bindings, and active platform waivers.*
 
 To launch the dashboard locally:
 ```bash
@@ -154,98 +157,111 @@ The 14 scenarios below run in `attack-lab/runner.go` (`make attack-lab` or `powe
 | 09 | Malicious Typosquat Dependency | crossenv AWS Credential Exfiltration | deny | deny | PASS | `bench/results/attack-lab.json` (`dependency_risk_gate`) |
 | 10 | Dependency Confusion Collision | Internal Namespace Collision (v99.0.0) | deny | deny | PASS | `bench/results/attack-lab.json` (`dependency_risk_gate`) |
 | 11 | Unapproved Base Image Swap | Trojaned Base Image Substitution | deny | deny | PASS | `bench/results/attack-lab.json` (`base_image_allowlist`) |
-| 12 | Rollback Downgrade Attack | Adversary Replay of Outdated Vulnerable Image | deny | deny | PASS | `bench/results/attack-lab.json` (`freshness`) |
+| 12 | Rollback Downgrade Attack | Adversary Replay of Outdated Vulnerable Image | deny | deny | PASS | `bench/results/attack-lab.json` (`rollback_detected`) |
 | 13 | Decision Ledger Tampering | Insider Storage Record Modification | tamper_detected | Tamper detected at record index 1 | PASS | `bench/results/attack-lab.json` (`ledger_integrity`) |
 | 14 | Upstream Outage Degraded Mode | OCI Registry / Rekor Downtime Outage | deny / audit | Enforce: deny / Audit: deny (mode=audit) | PASS | `bench/results/attack-lab.json` (`circuit_breaker`) |
 
-**Engine-Level Suite Result File**: `bench/results/attack-lab.json` (14/14 passed).
+**Engine-Level Suite Result File**: `bench/results/attack-lab.json` (14/14 synthetic engine-level scenarios passed).
 
 ### Live Scenarios (OCI Registry + Real Cosign + TLS Admission Webhook)
 
-For live verification against a running OCI registry (`127.0.0.1:5001`), real Cosign ECDSA signatures/DSSE attestations, live Python Risk Scorer (`127.0.0.1:8088`), and HTTPS `AdmissionReview` requests to `cmd/admission-webhook` (`https://127.0.0.1:8443/validate`), run `go run ./attack-lab/live/main.go`. Covered live scenarios (02–19):
+For live verification against a running OCI registry (`127.0.0.1:5001`), real Cosign ECDSA signatures/DSSE attestations, live Python Risk Scorer (`127.0.0.1:8088`), and HTTPS `AdmissionReview` requests to `cmd/admission-webhook` (`https://127.0.0.1:8443/validate`), run `go run ./attack-lab/live/main.go`. Covered live scenarios (`02`–`23`):
 - **Scenarios 02–05**: Unsigned image (`signature_required`), copied signature (`signature_digest_mismatch`), mutable tag retargeting (`signature_required`), untrusted signing key (`untrusted_signing_key`).
-- **Scenarios 06–07**: Valid signature without attestations (`provenance_required`, `sbom_required`, `base_image_missing`, `build_time_missing`), rogue-signed DSSE attestation (`dsse_signature_invalid`).
-- **Scenarios 08–09**: Critical KEV CVE (`vulnerability_gate`), waived via signed OpenVEX (`200 OK` allow).
-- **Scenarios 10–13**: Unapproved base image (`base_image_allowlist`), privileged pod (`privileged_workload_extra_scrutiny`), stale build (`freshness`), malicious typosquat `crossenv` scored via Python Risk Scorer (`dependency_risk_gate`).
+- **Scenarios 06–07**: Valid signature without attestations (`provenance_required`, `sbom_required`, `vuln_scan_missing`, `base_image_missing`, `build_time_missing`), rogue-signed DSSE attestation (`dsse_signature_invalid`).
+- **Scenarios 08–09**: Critical KEV CVE (`vulnerability_gate`), waived via DSSE-verified OpenVEX `not_affected` (`200 OK` allow).
+- **Scenarios 10–13**: Unapproved base image (`base_image_allowlist`), privileged pod (`privileged_workload_extra_scrutiny`), stale build (`build_too_old`), malicious typosquat `crossenv` scored via Python Risk Scorer (`dependency_risk_gate`).
 - **Scenarios 14–18**: Missing base image (`base_image_missing`), missing build timestamp (`build_time_missing`), empty SBOM (`sbom_empty`), OpenVEX for a different CVE (`vulnerability_vex_mismatch`), forged DSSE attestation payload (`dsse_signature_invalid`).
-- **Scenario 19**: Restart persistence — kills and restarts `admission-webhook` with `-state-file` and proves `tag_retarget_violation` and `freshness` anti-rollback enforcement survive restart.
+- **Scenario 19**: Restart persistence — kills and restarts `admission-webhook` with `-state-file` and proves `tag_retarget_violation` and `rollback_detected` survive restart.
+- **Scenarios 20–23**: Fail-closed attestation gates — missing vulnerability scan (`vuln_scan_missing`), unparseable vulnerability scan predicate (`vuln_scan_unparseable`), OpenVEX `status: "affected"` (`vulnerability_vex_not_waived`), and unparseable SBOM predicate (`sbom_unparseable`).
 
 To run the attack lab test suites:
 ```bash
-# Engine-level in-process attack matrix -> bench/results/attack-lab.json
+# Engine-level in-process attack matrix -> bench/results/attack-lab.json (14 synthetic scenarios)
 go run ./attack-lab/runner.go
 
-# Live registry, Cosign, and TLS webhook scenarios (02-19)
+# Live registry, Cosign, and TLS webhook scenarios (22 live scenarios: 02-23)
 go run ./attack-lab/live/main.go
 ```
 
 ## Empirically Measured Benchmarks
 
-AegisChain provides two distinct benchmark suites: an in-process microbenchmark measuring pure OPA Rego rule evaluation and verifier algorithms, and a live end-to-end benchmark measuring live TLS roundtrips against a real OCI registry.
+AegisChain provides three clearly separated benchmark suites: an in-process synthetic engine benchmark, a local TLS registry benchmark, and an end-to-end Kubernetes `kind` cluster admission benchmark.
 
 ### 1. In-Process Evaluation Benchmark (Zero-Network Synthetic Targets)
 
-The numbers below are measured by `bench/runner/main.go` and recorded in `bench/results/benchmarks.json` and `bench/results/latency.json`. This suite benchmarks the in-memory verification library and OPA Rego evaluation engine:
+Measured by `bench/runner/main.go` and recorded in `bench/results/benchmarks.json` and `bench/results/latency.json` (in-memory verification + OPA Rego v1 evaluation without container pulls or Kubernetes API hops):
 
-| Benchmark Metric | Target SLO | Empirically Measured Result | Result File Citation | Measurement Context and Caveats |
+| Benchmark Metric | Target SLO | Empirically Measured Result | Result File & Scenario Set | Measurement Context and Caveats |
 |---|---|---|---|---|
-| Warm Cache Admission Latency (p50) | < 100.0 ms | 1.677 ms | `bench/results/benchmarks.json` | In-process concurrent evaluation (10 workers, 500 requests) |
-| Warm Cache Admission Latency (p95) | < 300.0 ms | 6.122 ms | `bench/results/benchmarks.json` | Target SLO met (6.122 ms < 300 ms SLO threshold) |
-| Warm Cache Admission Latency (p99) | < 500.0 ms | 9.664 ms | `bench/results/benchmarks.json` | Tail latency bounded under sustained concurrency |
-| Cold Cache Evaluation Latency (p50) | < 500.0 ms | 0.519 ms | `bench/results/latency.json` | Sequential single-goroutine evaluation (50 distinct targets) |
-| Cold Cache Evaluation Latency (p95) | < 1000.0 ms | 1.611 ms | `bench/results/latency.json` | Full OPA Rego v1 evaluation with synthetic target structs |
-| Sustained Admission Throughput | > 1000 req/s | 4,008 req/s | `bench/results/benchmarks.json` | In-memory evaluation across 10 concurrent worker goroutines |
-| False Positive Rate (FPR) | 0.00% | 0.00% (0 / 25) | `bench/results/benchmarks.json` | Evaluated across 25 distinct clean build configurations |
-| Webhook Memory Footprint (Heap) | < 64.0 MB | 1.57 MB | `bench/results/latency.json` | Measured via runtime.MemStats (HeapAlloc) |
-| Webhook Total System Memory (Sys) | < 128.0 MB | 30.27 MB | `bench/results/latency.json` | Bounded memory consumption with active OPA engine |
+| Warm Cache Admission Latency (p50) | < 100.0 ms | 2.128 ms | `bench/results/benchmarks.json` (`warm_cache`, n=500) | In-process concurrent evaluation (10 workers, synthetic target) |
+| Warm Cache Admission Latency (p95) | < 300.0 ms | 7.027 ms | `bench/results/benchmarks.json` (`warm_cache`, n=500) | Target SLO met (`7.027 ms < 300 ms`) |
+| Warm Cache Admission Latency (p99) | < 500.0 ms | 11.764 ms | `bench/results/benchmarks.json` (`warm_cache`, n=500) | Tail latency bounded under concurrency |
+| Cold Cache Evaluation Latency (p50) | < 500.0 ms | 0.000 ms (mean 0.596 ms) | `bench/results/latency.json` (`cold_cache`, n=50) | Sequential single-goroutine evaluation; Windows timer granularity floors sub-ms calls |
+| Cold Cache Evaluation Latency (p95) | < 1000.0 ms | 2.252 ms | `bench/results/latency.json` (`cold_cache`, n=50) | Full OPA Rego v1 evaluation on synthetic targets |
+| Cold Cache Evaluation Latency (p99) | < 1000.0 ms | 8.318 ms | `bench/results/latency.json` (`cold_cache`, n=50) | Tail latency on synthetic targets |
+| Sustained Admission Throughput | > 1000 req/s | 3,323 req/s | `bench/results/benchmarks.json` (`warm_cache`, 10 workers) | In-memory evaluation across 10 worker goroutines |
+| False Positive Rate (FPR) | 0.00% | 0.00% (0 / 25) | `bench/results/benchmarks.json` (`clean_corpus_size=25`) | Evaluated across 25 synthetic clean build configurations |
+| Webhook Memory Footprint (Heap / Sys) | < 64 / 128 MB | 2.05 MB / 30.02 MB | `bench/results/latency.json` (`memory_footprint`) | Measured via `runtime.MemStats` |
 
-**In-Process Latency & OS Timer Note**: Cold evaluation runs sequentially in a single goroutine (`0.519 ms` p50) without network I/O, whereas warm evaluation runs across 10 concurrent worker goroutines (`1.677 ms` p50) contending for Go scheduler threads. Note that `min_ms: 0` in `bench/results/latency.json` reflects Windows high-resolution timer granularity limits for sub-millisecond in-memory calls.
+### 2. Real `kind` Cluster Admission Benchmark (API Server + Mutating + Validating Webhooks + Registry)
 
-### 2. Live End-to-End Admission Benchmark (In-Memory Registry + Local TLS Webhook + Real Cosign)
+Measured twice by `bench/kind/main.go` and recorded in `bench/results/kind-cluster-bench.json` against live `kind-aegischain-cluster` (`POST /api/v1/namespaces/prod/pods?dryRun=All`, with webhook Deployment restarted between Run 1 and Run 2 to flush in-process caches):
 
-`bench/live_webhook_bench.go` executes an end-to-end benchmark against an in-memory OCI registry (`127.0.0.1:5001`) with real Cosign signatures/attestations and TLS requests to `cmd/admission-webhook` (not yet persisted to a result JSON file or measured through a `kind` cluster). Run it locally with:
+| Benchmark Run | Path | Samples | p50 | p95 | p99 | Allowed / Mutated (`@sha256:`) | Result File |
+|---|---|---|---|---|---|---|---|
+| Run 1 | Cold (distinct attested images) | 20 | 95.863 ms | 164.686 ms | 191.936 ms | 20/20 allowed (`@sha256:` mutated) | `bench/results/kind-cluster-bench.json` (`runs[0].cold`) |
+| Run 1 | Warm (cached dry-run pods) | 100 | 24.082 ms | 87.215 ms | 153.888 ms | 100/100 allowed (`120/120` mutated across Run 1) | `bench/results/kind-cluster-bench.json` (`runs[0].warm`) |
+| Run 2 | Cold (fresh webhook pod, distinct attested images) | 20 | 74.222 ms | 106.179 ms | 180.645 ms | 20/20 allowed (`@sha256:` mutated) | `bench/results/kind-cluster-bench.json` (`runs[1].cold`) |
+| Run 2 | Warm (cached dry-run pods) | 100 | 16.799 ms | 84.976 ms | 97.552 ms | 100/100 allowed (`120/120` mutated across Run 2) | `bench/results/kind-cluster-bench.json` (`runs[1].warm`) |
+
+**OS Timer & Cluster Transport Note**: Measurements in `bench/results/latency.json` (`cold p50 = 0 ms`) and `bench/results/kind-cluster-bench.json` run on `windows/amd64`, where Windows timer resolution can floor sub-millisecond in-memory timings to `0`, and `kind` requests traverse the Windows host -> Docker Desktop WSL2 bridge -> `kube-apiserver` -> cert-manager TLS webhooks -> `aegis-registry:5000`.
 ```bash
 # In-process engine benchmark -> bench/results/benchmarks.json & bench/results/latency.json
 go run ./bench/runner/main.go
 
-# Live TLS webhook and in-memory registry benchmark
+# Live TLS webhook + in-memory registry benchmark (loopback diagnostic)
 go run ./bench/live_webhook_bench.go
+
+# Real kind cluster cold/warm benchmark (2 runs) -> bench/results/kind-cluster-bench.json
+go run ./bench/kind/main.go -warm-image localhost:5001/bench-cold-1:v1.0.0
 ```
 
 ## OPA Rego v1 Policy Matrix
 
-AegisChain evaluates eight core security policies on every admission request:
+AegisChain evaluates nine fail-closed policy rules (plus sub-gates with distinct rule IDs) on every admission request:
 
 | Policy ID | Objective | Enforcement Logic | Remediation |
 |---|---|---|---|
-| `signature_required` | Cryptographic signature validity | Verified Sigstore keyless signature issued by approved OIDC workflow identity. | Sign release image using GitHub Actions OIDC workflow with Cosign. |
-| `provenance_required` | SLSA Build Level 3 provenance | Builder ID matches trusted builder; source repository and ref match approved branch. | Generate SLSA L3 provenance using slsa-github-generator. |
-| `sbom_required` | Complete Software Bill of Materials | Machine-readable CycloneDX or SPDX SBOM present with component count >= 1. | Generate and attest CycloneDX JSON SBOM using Syft. |
-| `vulnerability_gate` | Known exploits and critical CVEs | Zero unwaived Critical vulnerabilities; zero active CISA KEV entries. | Patch vulnerable dependency or submit cryptographically signed OpenVEX waiver. |
-| `base_image_allowlist` | Approved minimal base images | Base image layer digest matches approved Google Distroless or Chainguard allowlist. | Rebase workload onto approved Google Distroless minimal image. |
-| `dependency_risk_gate` | Malicious dependencies | Composite risk score <= 65; zero confirmed typosquats or AST malicious hooks. | Audit dependency manifest for lookalike packages or postinstall scripts. |
-| `freshness` | Anti-rollback protection | Image build timestamp <= 30 days old; build timestamp newer than active deployment. | Rebuild image from latest commit; emergency rollback requires Break-Glass token. |
-| `privileged_workload_extra_scrutiny` | Principle of least privilege | Pods requesting privileged, hostNetwork, or hostPath require exception attestation. | Remove privileged pod specifications or submit security committee waiver. |
+| `signature_required` | Cryptographic signature validity | Valid ECDSA key signature or Fulcio keyless OIDC issuer & workflow identity permitted by namespace `TrustPolicy`. | Sign image using authorized key or workflow pinned in `TrustPolicy`. |
+| `provenance_required` | SLSA Build Level 3 provenance | Builder ID & repo match `TrustPolicy`; `subject_digest` equals resolved digest (`provenance_unparseable` if malformed). | Generate SLSA L3 provenance via slsa-github-generator bound to digest. |
+| `sbom_required` / `sbom_empty` / `sbom_unparseable` | Complete Software Bill of Materials | Present, parseable CycloneDX/SPDX SBOM with `component_count >= 1` and PURL-derived ecosystems. | Generate and attest non-empty CycloneDX JSON SBOM via Syft. |
+| `vulnerability_gate` / `vuln_scan_missing` / `vuln_scan_unparseable` / `vulnerability_vex_not_waived` / `vulnerability_vex_mismatch` | Vulnerability scan & OpenVEX verification | Scan attestation must exist and parse cleanly; zero unwaived Critical/KEV CVEs unless matched by DSSE-verified `not_affected`/`fixed` OpenVEX. | Attach Trivy/Grype scan attestation, patch CVEs, or attach signed `not_affected`/`fixed` OpenVEX. |
+| `base_image_allowlist` / `base_image_missing` | Approved minimal base images | Base digest taken from SLSA `resolvedDependencies` first (labels/annotations only as fallback), matched against allowlist. | Rebase workload onto approved Distroless or Chainguard base image. |
+| `dependency_risk_gate` | Malicious dependencies | Score from Python scorer (or Go fallback) `<= TrustPolicy` threshold and zero malicious packages; unscored defaults to 100. | Audit flagged dependencies or remove malicious/typosquatted packages. |
+| `build_too_old` / `build_time_missing` | Pipeline freshness | Build time taken from SLSA `finishedOn`/`startedOn` first (labels/config only if provenance lacks it); age `<= max_age_hours`. | Rebuild image from latest commit or verify provenance timestamps. |
+| `rollback_detected` | Anti-rollback protection | Denies when `built_at` predates persisted newest admitted timestamp for `(namespace, repo)`. | Deploy a newer build or use a signed time-limited break-glass token. |
+| `privileged_workload_extra_scrutiny` | Principle of least privilege | Pods requesting `privileged`, `hostNetwork`, or `hostPath` require security exception attestation. | Remove privileged flags or obtain signed security exception waiver. |
 
 For detailed policy authoring guidelines, consult [docs/policy-guide.md](docs/policy-guide.md).
 
-## Dependency Risk Scorer Heuristic Weights
+## Dependency Risk Scorer Heuristic Weights & Empirical Evaluation
 
-The Dependency Risk Scorer evaluates dependency sets from SBOMs and package manifests using heuristic analysis:
+The Dependency Risk Scorer combines two distinct capabilities: **heuristic risk scoring** (typosquatting, dependency confusion, AST install-script analysis) and **deterministic advisory lookup** against curated/OSV feeds:
 
-| Threat Signal | Score Weight | Detection Mechanism | Hard Gate Override |
+| Threat Signal | Type | Score Weight | Mechanism |
 |---|---|---|---|
-| **Known Malicious Advisory** | +100 pts | Match against OSV malicious package database (MAL-*) | Yes (Score set to 100) |
-| **Confirmed Typosquat** | +80 pts | Damerau-Levenshtein distance <= 2 against top 10,000 packages | Yes if combined with install hook |
-| **Malicious Install-Time Script** | +50 pts | AST static analysis detecting network sockets, process spawn, or base64 decode | High priority investigation |
-| **Dependency Confusion** | +40 pts | Internal-looking package name exists on public registry with inflated version | Yes if public version > internal |
-| **Maintainer Churn** | +20 pts | Maintainer changed within last 14 days following > 180 days dormancy | Warning flag |
-| **Release Cadence Anomaly** | +15 pts | Version jump > 3 major versions or multiple releases within 1 hour | Informational |
-| **Repository Health** | +15 pts | OpenSSF Scorecard score < 4.0 | Contributes to score |
+| **Bundled OSV `MAL-*` Snapshot / Known Malicious** | Deterministic lookup | +100 pts (Hard Gate) | Exact match against `risk-scorer/data/osv_malicious_snapshot.json` (200 real OSV `MAL-*` entries) & `known_malicious.json` |
+| **Confirmed Typosquat** | Heuristic | +45 to +90 pts | Damerau-Levenshtein <= 2, separator tricks, and homoglyphs against `risk-scorer/data/top_packages.json` |
+| **Malicious Install-Time Script** | Heuristic (AST) | +50 to +100 pts | Static AST inspection for exfiltration, network sockets, process spawn, or high-entropy obfuscated payloads |
+| **Dependency Confusion** | Heuristic | +40 to +50 pts | Internal naming prefixes paired with inflated version anomalies (`>=90.x`) |
 
-**Empirical Evaluation Results**:
-- **Synthetic Curated Corpus** (`bench/results/risk-scorer-eval.json`, 35 packages in `risk-scorer/eval/corpus.json`): 13 True Positives, 22 True Negatives, 0 False Positives, 0 False Negatives (Precision: `1.0000`, Recall: `1.0000`, F1-Score: `1.0000`).
-- **Independent Public Advisory Corpus** (`bench/results/public-advisory-eval.json`, 100 packages fetched via `risk-scorer/eval/eval_public_advisories.py` from GitHub Malware Advisories + PyPI/npm top feeds): 0 True Positives, 40 True Negatives, 0 False Positives, 60 False Negatives (Precision: `0.0000`, Recall: `0.0000` when evaluating package names without live OSV API lookups or tarball script inspection).
+**Empirical Evaluation Results (Every Corpus & Capability Reported Separately)**:
+- **1. Synthetic Typosquat & Script Corpus (`risk-scorer/eval/corpus.json` -> `bench/results/risk-scorer-eval.json`, 35 samples: 13 malicious, 22 clean)**:
+  - **Precision: `1.0000`, Recall: `1.0000`, F1: `1.0000`** (`TP=13, TN=22, FP=0, FN=0`). Note: valid *only* for this synthetic typosquat + install-script corpus (not general malware discovery).
+- **2. Independent Public Advisory Corpus — Heuristics Only (`risk-scorer/eval/public_advisory_corpus.json` -> `bench/results/public-advisory-eval.json`, 100 samples: 60 GitHub/OSV malware package names + 40 clean PyPI RSS / mid-catalog npm packages with `0` overlap against `top_packages.json`)**:
+  - **Precision: `0.0000`, Recall: `0.0000`** (`TP=0, TN=40, FP=0, FN=60`). Demonstrates that name-only typosquat/confusion heuristics without install scripts do not catch arbitrary non-typosquat malware names, and that clean packages outside `top_packages.json` incurred `0/40` false positives.
+- **3. Independent Public Advisory Corpus — Bundled OSV `MAL-*` Snapshot Lookup Only (`risk-scorer/data/osv_malicious_snapshot.json` -> `bench/results/public-advisory-eval.json`, `osv_snapshot_lookup`, 200 OSV `MAL-*` entries evaluated on the same 100-package corpus)**:
+  - **Lookup Match Rate (Recall): `1.0000`, False-Flag Rate: `0.0000`** (`TP=60, TN=40, FP=0, FN=0`). Reported separately from heuristics as deterministic advisory-feed lookup.
 
 ## STRIDE Threat Model Mapping
 

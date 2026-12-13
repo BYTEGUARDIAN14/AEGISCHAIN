@@ -35,4 +35,5 @@ webhooks:
             - kube-public
             - kube-node-lease
             - {{ .Release.Namespace }}
+            - cert-manager
             - local-path-storage

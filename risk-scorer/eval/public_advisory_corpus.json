@@ -480,323 +480,323 @@
     "source": "https://github.com/advisories/GHSA-j2x8-r3mm-4mj4"
   },
   {
-    "name": "boto3",
+    "name": "jennydb",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "packaging",
+    "name": "tigrbl-codec-cbor",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "typing-extensions",
+    "name": "discovery-net",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "certifi",
+    "name": "mirvum-xai-metrics",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "idna",
+    "name": "muqaddim",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "urllib3",
+    "name": "openverb-desktop-windows",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "charset-normalizer",
+    "name": "useshirley-guardian",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "requests",
+    "name": "fin-guardrail",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "cryptography",
+    "name": "torq-robotics-lerobot",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "pyyaml",
+    "name": "torq-robotics-demo",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "pluggy",
+    "name": "deskaccept",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "cffi",
+    "name": "torq-robotics-contract",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "python-dateutil",
+    "name": "torq-robotics",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "pycparser",
+    "name": "chitti-telegram-mcp",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "pygments",
+    "name": "elektro-mechanisms",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "pydantic",
+    "name": "particert",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "pydantic-core",
+    "name": "github-admin-actions",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "numpy",
+    "name": "gestion-banco-aguagallo",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "click",
+    "name": "vmware-network-insight",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "setuptools",
+    "name": "minigrid-rs",
     "ecosystem": "pypi",
     "version": "latest",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    "source": "https://pypi.org/rss/packages.xml"
   },
   {
-    "name": "mongoose",
+    "name": "textextensions",
     "ecosystem": "npm",
-    "version": "9.13.4",
+    "version": "6.11.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/mongoose"
+    "source": "https://registry.npmjs.org/textextensions"
   },
   {
-    "name": "xmlchars",
+    "name": "mixpart",
     "ecosystem": "npm",
-    "version": "2.2.0",
+    "version": "0.0.6",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/xmlchars"
+    "source": "https://registry.npmjs.org/mixpart"
   },
   {
-    "name": "spdx-license-ids",
+    "name": "detective-typescript",
     "ecosystem": "npm",
-    "version": "3.0.24",
+    "version": "15.0.1",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/spdx-license-ids"
+    "source": "https://registry.npmjs.org/detective-typescript"
   },
   {
-    "name": "@vscode/web-custom-data",
+    "name": "three-stdlib",
     "ecosystem": "npm",
-    "version": "0.6.4",
+    "version": "2.36.1",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@vscode/web-custom-data"
+    "source": "https://registry.npmjs.org/three-stdlib"
   },
   {
-    "name": "autoprefixer",
+    "name": "vite-plugin-checker",
     "ecosystem": "npm",
-    "version": "10.7.1",
+    "version": "1.1.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/autoprefixer"
+    "source": "https://registry.npmjs.org/vite-plugin-checker"
   },
   {
-    "name": "inherits",
+    "name": "tiny-lru",
     "ecosystem": "npm",
-    "version": "2.0.4",
+    "version": "13.1.1",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/inherits"
+    "source": "https://registry.npmjs.org/tiny-lru"
   },
   {
-    "name": "adaptivecards",
+    "name": "@apollo/utils.keyvaluecache",
     "ecosystem": "npm",
-    "version": "3.0.6",
+    "version": "4.0.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/adaptivecards"
+    "source": "https://registry.npmjs.org/@apollo/utils.keyvaluecache"
   },
   {
-    "name": "compare-versions",
+    "name": "@better-auth/oauth-provider",
     "ecosystem": "npm",
-    "version": "6.1.1",
+    "version": "1.7.30",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/compare-versions"
+    "source": "https://registry.npmjs.org/@better-auth/oauth-provider"
   },
   {
-    "name": "common-tags",
+    "name": "editions",
     "ecosystem": "npm",
-    "version": "1.8.2",
+    "version": "6.22.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/common-tags"
+    "source": "https://registry.npmjs.org/editions"
   },
   {
-    "name": "@pixiv/types-vrmc-vrm-1.0",
+    "name": "drizzle-zod",
     "ecosystem": "npm",
-    "version": "3.6.1",
+    "version": "0.8.3",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@pixiv/types-vrmc-vrm-1.0"
+    "source": "https://registry.npmjs.org/drizzle-zod"
   },
   {
-    "name": "@pixiv/types-vrmc-materials-mtoon-1.0",
+    "name": "istextorbinary",
     "ecosystem": "npm",
-    "version": "3.6.1",
+    "version": "9.5.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@pixiv/types-vrmc-materials-mtoon-1.0"
+    "source": "https://registry.npmjs.org/istextorbinary"
   },
   {
-    "name": "oidc-provider",
+    "name": "@apollo/protobufjs",
     "ecosystem": "npm",
-    "version": "9.16.1",
+    "version": "1.2.8",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/oidc-provider"
+    "source": "https://registry.npmjs.org/@apollo/protobufjs"
   },
   {
-    "name": "@pixiv/types-vrmc-node-constraint-1.0",
+    "name": "@oxc-parser/binding-darwin-arm64",
     "ecosystem": "npm",
-    "version": "3.6.1",
+    "version": "0.162.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@pixiv/types-vrmc-node-constraint-1.0"
+    "source": "https://registry.npmjs.org/@oxc-parser/binding-darwin-arm64"
   },
   {
-    "name": "@pixiv/types-vrmc-materials-hdr-emissive-multiplier-1.0",
+    "name": "@apollo/utils.sortast",
     "ecosystem": "npm",
-    "version": "3.6.1",
+    "version": "3.1.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@pixiv/types-vrmc-materials-hdr-emissive-multiplier-1.0"
+    "source": "https://registry.npmjs.org/@apollo/utils.sortast"
   },
   {
-    "name": "@keboola/codemirror-lang-sql",
+    "name": "@mastra/core",
     "ecosystem": "npm",
-    "version": "0.7.5",
+    "version": "1.89.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@keboola/codemirror-lang-sql"
+    "source": "https://registry.npmjs.org/@mastra/core"
   },
   {
-    "name": "@pixiv/types-vrmc-springbone-1.0",
+    "name": "@apollo/utils.logger",
     "ecosystem": "npm",
-    "version": "3.6.1",
+    "version": "3.0.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@pixiv/types-vrmc-springbone-1.0"
+    "source": "https://registry.npmjs.org/@apollo/utils.logger"
   },
   {
-    "name": "@pixiv/types-vrmc-springbone-extended-collider-1.0",
+    "name": "embla-carousel-autoplay",
     "ecosystem": "npm",
-    "version": "3.6.1",
+    "version": "8.6.0",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@pixiv/types-vrmc-springbone-extended-collider-1.0"
+    "source": "https://registry.npmjs.org/embla-carousel-autoplay"
   },
   {
-    "name": "@opentelemetry/instrumentation-connect",
+    "name": "@langchain/protocol",
     "ecosystem": "npm",
-    "version": "0.69.1",
+    "version": "0.0.21",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@opentelemetry/instrumentation-connect"
+    "source": "https://registry.npmjs.org/@langchain/protocol"
   },
   {
-    "name": "language-subtag-registry",
+    "name": "vite-plugin-dts",
     "ecosystem": "npm",
-    "version": "0.4.2",
+    "version": "5.1.2",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/language-subtag-registry"
+    "source": "https://registry.npmjs.org/vite-plugin-dts"
   },
   {
-    "name": "@opentelemetry/instrumentation-hapi",
+    "name": "@effect/platform-node",
     "ecosystem": "npm",
-    "version": "0.72.1",
+    "version": "4.2.1",
     "label": "clean",
     "advisory_id": null,
-    "source": "https://registry.npmjs.org/@opentelemetry/instrumentation-hapi"
+    "source": "https://registry.npmjs.org/@effect/platform-node"
   }
 ]

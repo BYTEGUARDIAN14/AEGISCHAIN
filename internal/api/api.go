@@ -409,7 +409,8 @@ func (s *Server) handlePolicies(w http.ResponseWriter, r *http.Request) {
 			{"id": "vulnerability_gate", "severity": "CRITICAL", "description": "Block unwaived critical CVEs and CISA KEV entries"},
 			{"id": "base_image_allowlist", "severity": "HIGH", "description": "Base image digest must originate from approved allowlist"},
 			{"id": "dependency_risk_gate", "severity": "HIGH", "description": "Dependency risk score cannot exceed namespace threshold"},
-			{"id": "freshness", "severity": "MEDIUM", "description": "Maximum 30-day build age limit and anti-rollback enforcement"},
+			{"id": "build_too_old", "severity": "MEDIUM", "description": "Maximum 30-day build age limit derived from SLSA provenance"},
+			{"id": "rollback_detected", "severity": "MEDIUM", "description": "Anti-rollback enforcement blocking build timestamps older than currently admitted releases"},
 			{"id": "privileged_workload_extra_scrutiny", "severity": "CRITICAL", "description": "Extra authorization requirements for privileged workloads"},
 		},
 	})

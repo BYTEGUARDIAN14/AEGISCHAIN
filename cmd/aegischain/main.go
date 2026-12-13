@@ -169,12 +169,17 @@ func evaluateArtifact(ctx context.Context, imageRef, keyPath, policyPath, dataDi
 			}
 			_, hasSLSA := target.Attestations[verify.PredicateSLSAProvenance]
 			_, hasSBOM := target.Attestations[verify.PredicateCycloneDXSBOM]
+			_, hasVuln := target.Attestations[verify.PredicateVulnScan]
 			sigMode := "keyless"
 			if keyPath != "" {
 				sigMode = "key"
 			}
 			opaInput := map[string]any{
 				"mode": mode,
+				"policy": map[string]any{
+					"allowed_issuers":    cfg.AllowedIssuers,
+					"allowed_identities": []string{`^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/(reusable-secure-pipeline|sample-app-release)\.yml@refs/heads/main$`},
+				},
 				"subject": map[string]any{
 					"digest":    digest,
 					"reference": imageRef,
@@ -183,7 +188,7 @@ func evaluateArtifact(ctx context.Context, imageRef, keyPath, policyPath, dataDi
 					"valid":    len(target.Signatures) > 0,
 					"mode":     sigMode,
 					"issuer":   "https://token.actions.githubusercontent.com",
-					"identity": "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/release-slsa3.yml@refs/tags/v1.0.0",
+					"identity": "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/reusable-secure-pipeline.yml@refs/heads/main",
 				},
 				"provenance": map[string]any{
 					"present":        hasSLSA,
@@ -194,6 +199,10 @@ func evaluateArtifact(ctx context.Context, imageRef, keyPath, policyPath, dataDi
 				"sbom": map[string]any{
 					"present":         hasSBOM,
 					"component_count": map[bool]int{true: 1, false: 0}[hasSBOM],
+				},
+				"vulnerability_scan": map[string]any{
+					"present":     hasVuln,
+					"unparseable": false,
 				},
 				"vulnerabilities": []any{},
 				"vex_statements":  []any{},

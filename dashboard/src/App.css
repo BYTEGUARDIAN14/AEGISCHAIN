@@ -1,19 +1,6 @@
-/* AegisChain App-specific styles and micro-animations */
-
-.rego-code-box {
-  background: #060a12;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 16px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  color: #cbd5e1;
-  overflow-x: auto;
-}
-
-.rego-keyword {
-  color: #c084fc;
+/* Minimal Rego syntax tokens without flashy chrome */
+.rego-kw {
+  color: #7dd3fc;
   font-weight: 600;
 }
 
@@ -21,8 +8,8 @@
   color: #38bdf8;
 }
 
-.rego-string {
-  color: #34d399;
+.rego-str {
+  color: #86efac;
 }
 
 .rego-comment {
@@ -30,44 +17,23 @@
   font-style: italic;
 }
 
-/* Shimmer effect for verified badges */
-.shimmer-badge {
-  position: relative;
-  overflow: hidden;
+.two-col-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(320px, 1fr);
+  gap: 16px;
+  align-items: start;
 }
 
-.shimmer-badge::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
-  animation: shimmer 3s infinite;
+.equal-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
 }
 
-@keyframes shimmer {
-  0% { left: -100%; }
-  50%, 100% { left: 100%; }
-}
-
-/* Simulation pulse */
-.simulating-scan {
-  animation: scan-pulse 1.5s infinite ease-in-out;
-}
-
-@keyframes scan-pulse {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-
-/* Custom interactive card focus */
-.interactive-card {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.interactive-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(6, 182, 212, 0.4);
+@media (max-width: 1024px) {
+  .two-col-grid,
+  .equal-two-col {
+    grid-template-columns: 1fr;
+  }
 }

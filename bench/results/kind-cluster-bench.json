@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-12-13T06:58:40Z",
+  "cluster": "kind-aegischain-cluster",
+  "os": "windows",
+  "arch": "amd64",
+  "os_timer_note": "Measured end-to-end across Windows host -\u003e kind kube-apiserver -\u003e cert-manager TLS mutating + validating webhooks -\u003e aegis-registry:5000. Windows Go time.Now() QPC resolution (~0.5us) and Docker Desktop WSL2 VM bridge jitter apply; sub-millisecond in-process deltas may floor to 0.00ms when timer ticks align.",
+  "cold_images": 20,
+  "warm_requests": 100,
+  "runs": [
+    {
+      "run": 1,
+      "cold": {
+        "samples": 20,
+        "min_ms": 47.902,
+        "mean_ms": 96.693,
+        "p50_ms": 95.863,
+        "p95_ms": 164.686,
+        "p99_ms": 191.936,
+        "max_ms": 191.936
+      },
+      "warm": {
+        "samples": 100,
+        "min_ms": 11.583,
+        "mean_ms": 38.349,
+        "p50_ms": 24.082,
+        "p95_ms": 87.215,
+        "p99_ms": 153.888,
+        "max_ms": 193.931
+      },
+      "cold_allowed": 20,
+      "warm_allowed": 100,
+      "mutated_sha256_count": 120
+    },
+    {
+      "run": 2,
+      "cold": {
+        "samples": 20,
+        "min_ms": 36.559,
+        "mean_ms": 80.559,
+        "p50_ms": 74.222,
+        "p95_ms": 106.179,
+        "p99_ms": 180.645,
+        "max_ms": 180.645
+      },
+      "warm": {
+        "samples": 100,
+        "min_ms": 11.04,
+        "mean_ms": 31.411,
+        "p50_ms": 16.799,
+        "p95_ms": 84.976,
+        "p99_ms": 97.552,
+        "max_ms": 111.741
+      },
+      "cold_allowed": 20,
+      "warm_allowed": 100,
+      "mutated_sha256_count": 120
+    }
+  ]
+}
