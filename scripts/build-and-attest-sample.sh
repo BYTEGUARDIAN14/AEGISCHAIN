@@ -101,19 +101,20 @@ cat <<EOF > "${OUTPUT_DIR}/slsa-provenance.json"
 }
 EOF
 
-echo "Step 7: Generating Cosign keypair if missing..."
+echo "Step 7: Verifying COSIGN_PASSWORD and generating Cosign keypair if missing..."
+: "${COSIGN_PASSWORD:?COSIGN_PASSWORD environment variable must be set}"
 if [ ! -f "${KEY_DIR}/cosign.key" ]; then
-  COSIGN_PASSWORD="testpassword123" cosign generate-key-pair --output-key-prefix "${KEY_DIR}/cosign"
+  cosign generate-key-pair --output-key-prefix "${KEY_DIR}/cosign"
 fi
 
 echo "Step 8: Signing container image..."
-COSIGN_PASSWORD="testpassword123" cosign sign --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
+cosign sign --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
 
 echo "Step 9: Attesting all 4 predicates..."
-COSIGN_PASSWORD="testpassword123" cosign attest --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --type https://cyclonedx.org/schema --predicate "${OUTPUT_DIR}/cyclonedx.json" --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
-COSIGN_PASSWORD="testpassword123" cosign attest --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --type https://cosign.sigstore.dev/attestation/vuln/v1 --predicate "${OUTPUT_DIR}/trivy-scan.json" --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
-COSIGN_PASSWORD="testpassword123" cosign attest --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --type https://openvex.dev/ns/v0.2.0 --predicate "${OUTPUT_DIR}/openvex.json" --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
-COSIGN_PASSWORD="testpassword123" cosign attest --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --type https://slsa.dev/provenance/v1 --predicate "${OUTPUT_DIR}/slsa-provenance.json" --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
+cosign attest --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --type https://cyclonedx.org/schema --predicate "${OUTPUT_DIR}/cyclonedx.json" --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
+cosign attest --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --type https://cosign.sigstore.dev/attestation/vuln/v1 --predicate "${OUTPUT_DIR}/trivy-scan.json" --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
+cosign attest --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --type https://openvex.dev/ns/v0.2.0 --predicate "${OUTPUT_DIR}/openvex.json" --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
+cosign attest --yes --key "${KEY_DIR}/cosign.key" --tlog-upload=false --type https://slsa.dev/provenance/v1 --predicate "${OUTPUT_DIR}/slsa-provenance.json" --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"
 
 echo "Step 10: Running Verification Gate..."
 cosign verify --key "${KEY_DIR}/cosign.pub" --insecure-ignore-tlog=true --allow-http-registry=true --allow-insecure-registry=true "${IMMUTABLE_IMAGE}"

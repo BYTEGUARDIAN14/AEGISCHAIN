@@ -1,9 +1,13 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/tls"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -18,8 +22,13 @@ import (
 
 	"github.com/google/go-containerregistry/pkg/name"
 	"github.com/google/go-containerregistry/pkg/registry"
+	v1 "github.com/google/go-containerregistry/pkg/v1"
+	"github.com/google/go-containerregistry/pkg/v1/empty"
+	"github.com/google/go-containerregistry/pkg/v1/mutate"
 	"github.com/google/go-containerregistry/pkg/v1/random"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
+	"github.com/google/go-containerregistry/pkg/v1/static"
+	"github.com/google/go-containerregistry/pkg/v1/types"
 )
 
 type AdmissionReview struct {
@@ -76,7 +85,15 @@ func main() {
 	go func() { _ = regServer.Serve(regListener) }()
 	fmt.Println("[Setup 1/3] Real OCI Registry running on http://127.0.0.1:5001")
 
-	// 2. Generate unapproved attacker keypair
+	// 2. Generate ephemeral trusted and rogue attacker keypairs (passwords generated in memory)
+	randHex := func() string {
+		b := make([]byte, 16)
+		_, _ = rand.Read(b)
+		return hex.EncodeToString(b)
+	}
+	attackerPass := randHex()
+	trustedPass := randHex()
+
 	attackerDir, err := os.MkdirTemp("", "attacker-keys-*")
 	if err != nil {
 		fmt.Printf("FATAL: MkdirTemp failed: %v\n", err)
@@ -87,12 +104,27 @@ func main() {
 	attackerPub := filepath.Join(attackerDir, "attacker.pub")
 	_ = attackerPub
 	genAttackerKey := exec.Command("cosign", "generate-key-pair", "--output-key-prefix", filepath.Join(attackerDir, "attacker"))
-	genAttackerKey.Env = append(os.Environ(), "COSIGN_PASSWORD=attackerpass")
+	genAttackerKey.Env = append(os.Environ(), "COSIGN_PASSWORD="+attackerPass)
 	if out, err := genAttackerKey.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: generate attacker key failed: %v (out: %s)\n", err, string(out))
 		os.Exit(1)
 	}
-	fmt.Println("[Setup 2/3] Generated Rogue Attacker Cosign Keypair in temporary enclave")
+
+	trustedDir, err := os.MkdirTemp("", "trusted-keys-*")
+	if err != nil {
+		fmt.Printf("FATAL: MkdirTemp failed: %v\n", err)
+		os.Exit(1)
+	}
+	defer os.RemoveAll(trustedDir)
+	validKeyPath := filepath.Join(trustedDir, "cosign.key")
+	pubKeyPath := filepath.Join(trustedDir, "cosign.pub")
+	genTrustedKey := exec.Command("cosign", "generate-key-pair", "--output-key-prefix", filepath.Join(trustedDir, "cosign"))
+	genTrustedKey.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+	if out, err := genTrustedKey.CombinedOutput(); err != nil {
+		fmt.Printf("FATAL: generate trusted key failed: %v (out: %s)\n", err, string(out))
+		os.Exit(1)
+	}
+	fmt.Println("[Setup 2/3] Generated Ephemeral Trusted & Rogue Cosign Keypairs in temporary enclaves")
 
 	// 3. Start Real Admission Webhook on HTTPS :8443
 	webhookPort := "8443"
@@ -115,27 +147,41 @@ func main() {
 		os.Exit(1)
 	}
 
+	stateFile := filepath.Join(tempDir, "admission-state.json")
+	webhookLogPath := filepath.Join(tempDir, "webhook.log")
+	startWebhook := func(ctx context.Context) (*exec.Cmd, *os.File) {
+		cmd := exec.CommandContext(ctx, "go", "run", "./cmd/admission-webhook",
+			"-port", webhookPort,
+			"-tls-cert-file", certFile,
+			"-tls-key-file", keyFile,
+			"-public-key", pubKeyPath,
+			"-state-file", stateFile,
+			"-enforce-namespaces", "prod",
+			"-audit-namespaces", "staging",
+			"-default-mode", "enforce",
+		)
+		logF, _ := os.OpenFile(webhookLogPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
+		cmd.Stdout = logF
+		cmd.Stderr = logF
+		if err := cmd.Start(); err != nil {
+			fmt.Printf("FATAL: Failed to start admission-webhook: %v\n", err)
+			os.Exit(1)
+		}
+		return cmd, logF
+	}
+
 	webhookCtx, webhookCancel := context.WithCancel(context.Background())
 	defer webhookCancel()
 
-	pubKeyPath := filepath.Join("deploy", "keys", "cosign.pub")
-	webhookBinCmd := exec.CommandContext(webhookCtx, "go", "run", "./cmd/admission-webhook",
-		"-port", webhookPort,
-		"-tls-cert-file", certFile,
-		"-tls-key-file", keyFile,
-		"-public-key", pubKeyPath,
-		"-enforce-namespaces", "prod",
-		"-audit-namespaces", "staging",
-		"-default-mode", "enforce",
-	)
-	webhookLogFile, _ := os.Create(filepath.Join(tempDir, "webhook.log"))
-	webhookBinCmd.Stdout = webhookLogFile
-	webhookBinCmd.Stderr = webhookLogFile
-	if err := webhookBinCmd.Start(); err != nil {
-		fmt.Printf("FATAL: Failed to start admission-webhook: %v\n", err)
-		os.Exit(1)
-	}
-	defer func() { _ = webhookBinCmd.Process.Kill() }()
+	webhookBinCmd, webhookLogFile := startWebhook(webhookCtx)
+	defer func() {
+		if webhookBinCmd != nil && webhookBinCmd.Process != nil {
+			_ = webhookBinCmd.Process.Kill()
+		}
+		if webhookLogFile != nil {
+			_ = webhookLogFile.Close()
+		}
+	}()
 
 	// Wait for webhook /healthz
 	tr := &http.Transport{
@@ -145,21 +191,113 @@ func main() {
 	webhookURL := fmt.Sprintf("https://127.0.0.1:%s/validate", webhookPort)
 	healthURL := fmt.Sprintf("https://127.0.0.1:%s/healthz", webhookPort)
 
-	ready := false
-	for attempt := 0; attempt < 30; attempt++ {
-		time.Sleep(200 * time.Millisecond)
-		resp, err := client.Get(healthURL)
-		if err == nil && resp.StatusCode == 200 {
-			ready = true
-			resp.Body.Close()
-			break
+	waitHealthy := func() {
+		ready := false
+		for attempt := 0; attempt < 60; attempt++ {
+			time.Sleep(250 * time.Millisecond)
+			resp, err := client.Get(healthURL)
+			if err == nil && resp.StatusCode == 200 {
+				ready = true
+				resp.Body.Close()
+				break
+			}
+		}
+		if !ready {
+			fmt.Println("FATAL: Webhook failed to become healthy within 15 seconds")
+			os.Exit(1)
 		}
 	}
-	if !ready {
-		fmt.Println("FATAL: Webhook failed to become healthy within 6 seconds")
-		os.Exit(1)
-	}
+	waitHealthy()
 	fmt.Println("[Setup 3/3] Real AegisChain Admission Webhook active on https://127.0.0.1:8443/validate")
+
+	// Fresh SLSA L3 provenance fixture (with finishedOn and approved base image dependency)
+	freshBuiltAt := time.Now().UTC().Add(-10 * time.Minute).Format(time.RFC3339)
+	freshSLSAFile := filepath.Join(tempDir, "slsa_fresh.json")
+	_ = os.WriteFile(freshSLSAFile, []byte(fmt.Sprintf(`{
+		"buildDefinition": {
+			"buildType": "https://actions.github.io/buildtypes/workflow/v1",
+			"externalParameters": {"workflow": {"ref": "refs/heads/main", "repository": "https://github.com/BYTEGUARDIAN14/aegischain"}},
+			"resolvedDependencies": [{"uri": "gcr.io/distroless/static:nonroot", "digest": {"sha256": "e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3"}}]
+		},
+		"runDetails": {
+			"builder": {"id": "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0"},
+			"metadata": {"invocationId": "https://github.com/BYTEGUARDIAN14/aegischain/actions/runs/10892834", "finishedOn": %q}
+		}
+	}`, freshBuiltAt)), 0600)
+
+	printAttachedAttestations := func(imgRef, digest string) {
+		parsed, err := name.ParseReference(imgRef, name.Insecure)
+		if err != nil {
+			fmt.Println("  Attached Attestations: [none]")
+			return
+		}
+		attTag := fmt.Sprintf("%s:sha256-%s.att", parsed.Context().Name(), strings.TrimPrefix(digest, "sha256:"))
+		attRef, err := name.ParseReference(attTag, name.Insecure)
+		if err != nil {
+			fmt.Println("  Attached Attestations: [none]")
+			return
+		}
+		attImg, err := remote.Image(attRef)
+		if err != nil {
+			fmt.Println("  Attached Attestations: [none]")
+			return
+		}
+		layers, err := attImg.Layers()
+		if err != nil || len(layers) == 0 {
+			fmt.Println("  Attached Attestations: [none]")
+			return
+		}
+		var preds []string
+		for _, l := range layers {
+			rc, err := l.Uncompressed()
+			if err != nil {
+				continue
+			}
+			data, _ := io.ReadAll(rc)
+			rc.Close()
+			var env struct {
+				Payload string `json:"payload"`
+			}
+			if json.Unmarshal(data, &env) == nil && env.Payload != "" {
+				if pBytes, dErr := base64.StdEncoding.DecodeString(env.Payload); dErr == nil {
+					var stmt struct {
+						PredicateType string `json:"predicateType"`
+					}
+					if json.Unmarshal(pBytes, &stmt) == nil && stmt.PredicateType != "" {
+						preds = append(preds, stmt.PredicateType)
+					}
+				}
+			}
+		}
+		if len(preds) == 0 {
+			fmt.Println("  Attached Attestations: [none]")
+		} else {
+			fmt.Printf("  Attached Attestations (%d): %s\n", len(preds), strings.Join(preds, ", "))
+		}
+	}
+
+	printLastRiskScorerPath := func() {
+		f, err := os.Open(webhookLogPath)
+		if err != nil {
+			return
+		}
+		defer f.Close()
+		lastLine := ""
+		sc := bufio.NewScanner(f)
+		for sc.Scan() {
+			line := sc.Text()
+			if strings.Contains(line, `"risk_scorer_path"`) {
+				lastLine = line
+			}
+		}
+		if lastLine != "" {
+			var entry map[string]any
+			if json.Unmarshal([]byte(lastLine), &entry) == nil {
+				fmt.Printf("  Risk Scorer Path: %v (score=%v, threshold=%v)\n",
+					entry["risk_scorer_path"], entry["risk_score"], entry["threshold"])
+			}
+		}
+	}
 
 	// Helper to send AdmissionReview
 	sendAdmissionReview := func(uid, imgRef, namespace string) AdmissionReview {
@@ -242,6 +380,7 @@ func main() {
 	s2Digest := pushRandomImage(s2Ref)
 	fmt.Printf("[Push] Pushed real unsigned image: %s (digest: %s)\n", s2Ref, s2Digest[:20]+"...")
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to AegisChain webhook in 'prod' namespace...")
+	printAttachedAttestations(s2Ref, s2Digest)
 	s2Resp := sendAdmissionReview("scenario-02-uid", s2Ref, "prod")
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s2Resp.Response != nil {
@@ -263,10 +402,9 @@ func main() {
 	s3CleanDigest := pushRandomImage(s3CleanRef)
 	fmt.Printf("[Push] Pushed clean image: %s (digest: %s)\n", s3CleanRef, s3CleanDigest[:20]+"...")
 
-	validKeyPath := filepath.Join("deploy", "keys", "cosign.key")
 	s3SignCmd := exec.Command("cosign", "sign", "--key", validKeyPath,
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true", s3CleanRef)
-	s3SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	s3SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := s3SignCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Signing clean image failed: %v (out: %s)\n", err, string(out))
 	}
@@ -290,6 +428,7 @@ func main() {
 	fmt.Printf("[Attack] Copied valid signature artifact from %s to %s\n", cleanSigTag, modSigTag)
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview for modified image with copied signature...")
+	printAttachedAttestations(s3ModRef, s3ModDigest)
 	s3Resp := sendAdmissionReview("scenario-03-uid", s3ModRef, "prod")
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s3Resp.Response != nil {
@@ -313,7 +452,7 @@ func main() {
 
 	s4SignCmd := exec.Command("cosign", "sign", "--key", validKeyPath,
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true", s4Ref)
-	s4SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	s4SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := s4SignCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Signing s4 image failed: %v (out: %s)\n", err, string(out))
 	}
@@ -321,6 +460,7 @@ func main() {
 
 	// Send initial AdmissionReview -> MUST BE ADMITTED
 	fmt.Println("[Step 3: Initial Review] Sending Kubernetes AdmissionReview for initial image...")
+	printAttachedAttestations(s4Ref, s4DigestA)
 	s4Resp1 := sendAdmissionReview("scenario-04-initial-uid", s4Ref, "staging")
 	fmt.Println("\n[CAPTURE] Initial AdmissionReview Response:")
 	if s4Resp1.Response != nil {
@@ -343,6 +483,7 @@ func main() {
 		s4Ref, s4DigestB[:20]+"...", s4DigestA[:20]+"...")
 
 	fmt.Println("[Step 5: Post-Retarget Review] Sending Kubernetes AdmissionReview after tag retargeting...")
+	printAttachedAttestations(s4Ref, s4DigestB)
 	s4Resp2 := sendAdmissionReview("scenario-04-retargeted-uid", s4Ref, "prod")
 	fmt.Println("\n[CAPTURE] Post-Retarget AdmissionReview Response:")
 	if s4Resp2.Response != nil {
@@ -369,13 +510,14 @@ func main() {
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true",
 		"-a", "identity="+unexpectedIdentity,
 		s5Ref)
-	rogueSignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=attackerpass")
+	rogueSignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+attackerPass)
 	if out, err := rogueSignCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Rogue signing failed: %v (out: %s)\n", err, string(out))
 	}
 	fmt.Printf("[Rogue Sign] Signed artifact with unauthorized key (asserting self-reported identity: %s)\n", unexpectedIdentity)
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify true cause denial without identity check...")
+	printAttachedAttestations(s5Ref, s5Digest)
 	s5Resp := sendAdmissionReview("scenario-05-uid", s5Ref, "prod")
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s5Resp.Response != nil {
@@ -399,13 +541,14 @@ func main() {
 
 	s6SignCmd := exec.Command("cosign", "sign", "--key", validKeyPath,
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true", s6Ref)
-	s6SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	s6SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := s6SignCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Signing s6 image failed: %v (out: %s)\n", err, string(out))
 	}
 	fmt.Printf("[Sign] Cryptographically signed %s with valid key (zero in-toto attestations attached)\n", s6Ref)
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview in 'prod' to verify OPA denial on missing attestations...")
+	printAttachedAttestations(s6Ref, s6Digest)
 	s6Resp := sendAdmissionReview("scenario-06-uid", s6Ref, "prod")
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s6Resp.Response != nil {
@@ -429,7 +572,7 @@ func main() {
 
 	s7SignCmd := exec.Command("cosign", "sign", "--key", validKeyPath,
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true", s7Ref)
-	s7SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	s7SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := s7SignCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Signing s7 image failed: %v (out: %s)\n", err, string(out))
 	}
@@ -440,13 +583,14 @@ func main() {
 		"--yes", "--type", "https://slsa.dev/provenance/v1",
 		"--predicate", "sample-app/attestations/slsa-provenance.json",
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s7Ref)
-	attCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=attackerpass")
+	attCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+attackerPass)
 	if out, err := attCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Rogue attestation failed: %v (out: %s)\n", err, string(out))
 	}
 	fmt.Println("[Rogue Attest] Attached in-toto attestation signed by rogue attacker key")
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify DSSE cryptographic verification denial...")
+	printAttachedAttestations(s7Ref, s7Digest)
 	s7Resp := sendAdmissionReview("scenario-07-uid", s7Ref, "prod")
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s7Resp.Response != nil {
@@ -470,7 +614,7 @@ func main() {
 
 	s8SignCmd := exec.Command("cosign", "sign", "--key", validKeyPath,
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true", s8Ref)
-	s8SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	s8SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := s8SignCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Signing s8 image failed: %v (out: %s)\n", err, string(out))
 	}
@@ -478,9 +622,9 @@ func main() {
 
 	attSlsaCmd8 := exec.Command("cosign", "attest", "--key", validKeyPath,
 		"--yes", "--type", "https://slsa.dev/provenance/v1",
-		"--predicate", "sample-app/attestations/slsa-provenance.json",
+		"--predicate", freshSLSAFile,
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s8Ref)
-	attSlsaCmd8.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSlsaCmd8.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := attSlsaCmd8.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: SLSA attestation failed: %v (out: %s)\n", err, string(out))
 	}
@@ -489,7 +633,7 @@ func main() {
 		"--yes", "--type", "https://cyclonedx.org/schema",
 		"--predicate", "sample-app/attestations/cyclonedx.json",
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s8Ref)
-	attSbomCmd8.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSbomCmd8.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := attSbomCmd8.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: SBOM attestation failed: %v (out: %s)\n", err, string(out))
 	}
@@ -500,14 +644,16 @@ func main() {
 		"--yes", "--type", "https://cosign.sigstore.dev/attestation/vuln/v1",
 		"--predicate", vulnScanFile,
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s8Ref)
-	attVulnCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attVulnCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := attVulnCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Vuln attestation failed: %v (out: %s)\n", err, string(out))
 	}
 	fmt.Println("[Attest] Attached Verified Vulnerability Scan attestation containing critical KEV CVE-2023-38606")
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify vulnerability_gate denial...")
+	printAttachedAttestations(s8Ref, s8Digest)
 	s8Resp := sendAdmissionReview("scenario-08-uid", s8Ref, "prod")
+	printLastRiskScorerPath()
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s8Resp.Response != nil {
 		fmt.Printf("  Allowed: %v\n", s8Resp.Response.Allowed)
@@ -531,14 +677,16 @@ func main() {
 		"--yes", "--type", "https://openvex.dev/ns/v0.2.0",
 		"--predicate", vexFile,
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s8Ref)
-	attVexCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attVexCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := attVexCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: OpenVEX attestation failed: %v (out: %s)\n", err, string(out))
 	}
 	fmt.Println("[Attest] Attached cryptographically signed OpenVEX waiver for CVE-2023-38606 to same image")
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify successful admission of waived workload...")
+	printAttachedAttestations(s8Ref, s8Digest)
 	s9Resp := sendAdmissionReview("scenario-09-uid", s8Ref, "prod")
+	printLastRiskScorerPath()
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s9Resp.Response != nil {
 		fmt.Printf("  Allowed: %v\n", s9Resp.Response.Allowed)
@@ -564,28 +712,42 @@ func main() {
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true",
 		"-a", "base_image_digest=sha256:ba00000000000000000000000000000000000000000000000000000000000000",
 		s10Ref)
-	s10SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	s10SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := s10SignCmd.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Signing s10 image failed: %v (out: %s)\n", err, string(out))
 	}
 	fmt.Println("[Sign] Signed artifact with unapproved base image annotation sha256:ba0000...")
 
+	// Attest SLSA without base image resolvedDependency so the unapproved signed base image annotation is isolated
+	noBaseSlsaFile := filepath.Join(tempDir, "slsa_no_base.json")
+	_ = os.WriteFile(noBaseSlsaFile, []byte(fmt.Sprintf(`{
+		"buildDefinition": {
+			"buildType": "https://actions.github.io/buildtypes/workflow/v1",
+			"externalParameters": {"workflow": {"ref": "refs/heads/main", "repository": "https://github.com/BYTEGUARDIAN14/aegischain"}}
+		},
+		"runDetails": {
+			"builder": {"id": "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0"},
+			"metadata": {"invocationId": "https://github.com/BYTEGUARDIAN14/aegischain/actions/runs/10892834", "finishedOn": %q}
+		}
+	}`, freshBuiltAt)), 0600)
 	attSlsaCmd10 := exec.Command("cosign", "attest", "--key", validKeyPath,
 		"--yes", "--type", "https://slsa.dev/provenance/v1",
-		"--predicate", "sample-app/attestations/slsa-provenance.json",
+		"--predicate", noBaseSlsaFile,
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s10Ref)
-	attSlsaCmd10.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSlsaCmd10.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSlsaCmd10.Run()
 
 	attSbomCmd10 := exec.Command("cosign", "attest", "--key", validKeyPath,
 		"--yes", "--type", "https://cyclonedx.org/schema",
 		"--predicate", "sample-app/attestations/cyclonedx.json",
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s10Ref)
-	attSbomCmd10.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSbomCmd10.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSbomCmd10.Run()
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify base_image_allowlist denial...")
+	printAttachedAttestations(s10Ref, s10Digest)
 	s10Resp := sendAdmissionReview("scenario-10-uid", s10Ref, "prod")
+	printLastRiskScorerPath()
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s10Resp.Response != nil {
 		fmt.Printf("  Allowed: %v\n", s10Resp.Response.Allowed)
@@ -608,21 +770,21 @@ func main() {
 
 	s11SignCmd := exec.Command("cosign", "sign", "--key", validKeyPath,
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true", s11Ref)
-	s11SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	s11SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = s11SignCmd.Run()
 
 	attSlsaCmd11 := exec.Command("cosign", "attest", "--key", validKeyPath,
 		"--yes", "--type", "https://slsa.dev/provenance/v1",
-		"--predicate", "sample-app/attestations/slsa-provenance.json",
+		"--predicate", freshSLSAFile,
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s11Ref)
-	attSlsaCmd11.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSlsaCmd11.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSlsaCmd11.Run()
 
 	attSbomCmd11 := exec.Command("cosign", "attest", "--key", validKeyPath,
 		"--yes", "--type", "https://cyclonedx.org/schema",
 		"--predicate", "sample-app/attestations/cyclonedx.json",
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s11Ref)
-	attSbomCmd11.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSbomCmd11.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSbomCmd11.Run()
 
 	privPodJSON := fmt.Sprintf(`{
@@ -641,7 +803,9 @@ func main() {
 	}`, s11Ref)
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview with securityContext.privileged=true...")
+	printAttachedAttestations(s11Ref, s11Digest)
 	s11Resp := sendCustomPodAdmissionReview("scenario-11-uid", "prod", privPodJSON)
+	printLastRiskScorerPath()
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s11Resp.Response != nil {
 		fmt.Printf("  Allowed: %v\n", s11Resp.Response.Allowed)
@@ -666,26 +830,40 @@ func main() {
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true",
 		"-a", "built_at=2024-01-01T00:00:00Z",
 		s12Ref)
-	s12SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	s12SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = s12SignCmd.Run()
 	fmt.Println("[Sign] Signed artifact asserting build creation date: 2024-01-01T00:00:00Z (>30 days limit)")
 
+	staleSlsaFile := filepath.Join(tempDir, "slsa_stale.json")
+	_ = os.WriteFile(staleSlsaFile, []byte(`{
+		"buildDefinition": {
+			"buildType": "https://actions.github.io/buildtypes/workflow/v1",
+			"externalParameters": {"workflow": {"ref": "refs/heads/main", "repository": "https://github.com/BYTEGUARDIAN14/aegischain"}},
+			"resolvedDependencies": [{"uri": "gcr.io/distroless/static:nonroot", "digest": {"sha256": "e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3"}}]
+		},
+		"runDetails": {
+			"builder": {"id": "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0"},
+			"metadata": {"invocationId": "https://github.com/BYTEGUARDIAN14/aegischain/actions/runs/10892834", "finishedOn": "2024-01-01T00:00:00Z"}
+		}
+	}`), 0600)
 	attSlsaCmd12 := exec.Command("cosign", "attest", "--key", validKeyPath,
 		"--yes", "--type", "https://slsa.dev/provenance/v1",
-		"--predicate", "sample-app/attestations/slsa-provenance.json",
+		"--predicate", staleSlsaFile,
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s12Ref)
-	attSlsaCmd12.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSlsaCmd12.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSlsaCmd12.Run()
 
 	attSbomCmd12 := exec.Command("cosign", "attest", "--key", validKeyPath,
 		"--yes", "--type", "https://cyclonedx.org/schema",
 		"--predicate", "sample-app/attestations/cyclonedx.json",
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s12Ref)
-	attSbomCmd12.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSbomCmd12.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSbomCmd12.Run()
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify freshness denial...")
+	printAttachedAttestations(s12Ref, s12Digest)
 	s12Resp := sendAdmissionReview("scenario-12-uid", s12Ref, "prod")
+	printLastRiskScorerPath()
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s12Resp.Response != nil {
 		fmt.Printf("  Allowed: %v\n", s12Resp.Response.Allowed)
@@ -708,30 +886,32 @@ func main() {
 
 	s13SignCmd := exec.Command("cosign", "sign", "--key", validKeyPath,
 		"--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true", s13Ref)
-	s13SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	s13SignCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = s13SignCmd.Run()
 
 	attSlsaCmd13 := exec.Command("cosign", "attest", "--key", validKeyPath,
 		"--yes", "--type", "https://slsa.dev/provenance/v1",
-		"--predicate", "sample-app/attestations/slsa-provenance.json",
+		"--predicate", freshSLSAFile,
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s13Ref)
-	attSlsaCmd13.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSlsaCmd13.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	_ = attSlsaCmd13.Run()
 
 	maliciousSbomFile := filepath.Join(tempDir, "cyclonedx_malicious.json")
-	_ = os.WriteFile(maliciousSbomFile, []byte(`{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"name":"cross-env-malicious","ecosystem":"npm","version":"1.0.0"}]}`), 0600)
+	_ = os.WriteFile(maliciousSbomFile, []byte(`{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"name":"crossenv","ecosystem":"npm","version":"1.0.0"}]}`), 0600)
 	attSbomCmd13 := exec.Command("cosign", "attest", "--key", validKeyPath,
 		"--yes", "--type", "https://cyclonedx.org/schema",
 		"--predicate", maliciousSbomFile,
 		"--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s13Ref)
-	attSbomCmd13.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+	attSbomCmd13.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
 	if out, err := attSbomCmd13.CombinedOutput(); err != nil {
 		fmt.Printf("FATAL: Malicious SBOM attestation failed: %v (out: %s)\n", err, string(out))
 	}
-	fmt.Println("[Attest] Attached CycloneDX SBOM containing typosquatted malicious package 'cross-env-malicious'")
+	fmt.Println("[Attest] Attached CycloneDX SBOM containing malicious typosquat package 'crossenv'")
 
 	fmt.Println("[Action] Sending Kubernetes AdmissionReview to verify dependency_risk_gate denial...")
+	printAttachedAttestations(s13Ref, s13Digest)
 	s13Resp := sendAdmissionReview("scenario-13-uid", s13Ref, "prod")
+	printLastRiskScorerPath()
 	fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
 	if s13Resp.Response != nil {
 		fmt.Printf("  Allowed: %v\n", s13Resp.Response.Allowed)
@@ -742,5 +922,204 @@ func main() {
 		}
 	}
 
+	// Helper to sign & attest in one call for Scenarios 14-19
+	signAndAttest := func(imgRef, slsaPredPath, sbomPredPath string) {
+		c := exec.Command("cosign", "sign", "--key", validKeyPath, "--yes", "--tlog-upload=false", "--allow-http-registry=true", "--allow-insecure-registry=true", imgRef)
+		c.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+		_ = c.Run()
+		if slsaPredPath != "" {
+			a := exec.Command("cosign", "attest", "--key", validKeyPath, "--yes", "--type", "https://slsa.dev/provenance/v1", "--predicate", slsaPredPath, "--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", imgRef)
+			a.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+			_ = a.Run()
+		}
+		if sbomPredPath != "" {
+			b := exec.Command("cosign", "attest", "--key", validKeyPath, "--yes", "--type", "https://cyclonedx.org/schema", "--predicate", sbomPredPath, "--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", imgRef)
+			b.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+			_ = b.Run()
+		}
+	}
+
+	printResp := func(resp AdmissionReview) {
+		fmt.Println("\n[CAPTURE] Exact AdmissionReview Response:")
+		if resp.Response != nil {
+			fmt.Printf("  Allowed: %v\n", resp.Response.Allowed)
+			if resp.Response.Status != nil {
+				fmt.Printf("  HTTP Status Code: %d\n", resp.Response.Status.Code)
+				fmt.Printf("  Status Reason:    %s\n", resp.Response.Status.Reason)
+				fmt.Printf("  Denial Message:\n%s\n", resp.Response.Status.Message)
+			} else {
+				fmt.Println("  Status: 200 OK (Workload admitted successfully)")
+			}
+		}
+	}
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 14: Missing Base Image Denied ([Rule base_image_missing])
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 14: MISSING BASE IMAGE METADATA DENIED ([Rule base_image_missing])")
+	fmt.Println("=========================================================================================")
+	s14Ref := "127.0.0.1:5001/scenario-14-missing-base:v1.0.0"
+	s14Digest := pushRandomImage(s14Ref)
+	signAndAttest(s14Ref, noBaseSlsaFile, "sample-app/attestations/cyclonedx.json")
+	printAttachedAttestations(s14Ref, s14Digest)
+	s14Resp := sendAdmissionReview("scenario-14-uid", s14Ref, "prod")
+	printLastRiskScorerPath()
+	printResp(s14Resp)
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 15: Missing Build Time Denied ([Rule build_time_missing])
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 15: MISSING BUILD TIMESTAMP DENIED ([Rule build_time_missing])")
+	fmt.Println("=========================================================================================")
+	s15Ref := "127.0.0.1:5001/scenario-15-missing-build-time:v1.0.0"
+	s15Digest := pushRandomImage(s15Ref)
+	noTimeSlsaFile := filepath.Join(tempDir, "slsa_no_time.json")
+	_ = os.WriteFile(noTimeSlsaFile, []byte(`{
+		"buildDefinition": {
+			"buildType": "https://actions.github.io/buildtypes/workflow/v1",
+			"externalParameters": {"workflow": {"ref": "refs/heads/main", "repository": "https://github.com/BYTEGUARDIAN14/aegischain"}},
+			"resolvedDependencies": [{"uri": "gcr.io/distroless/static:nonroot", "digest": {"sha256": "e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3"}}]
+		},
+		"runDetails": {
+			"builder": {"id": "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0"},
+			"metadata": {"invocationId": "https://github.com/BYTEGUARDIAN14/aegischain/actions/runs/10892834"}
+		}
+	}`), 0600)
+	signAndAttest(s15Ref, noTimeSlsaFile, "sample-app/attestations/cyclonedx.json")
+	printAttachedAttestations(s15Ref, s15Digest)
+	s15Resp := sendAdmissionReview("scenario-15-uid", s15Ref, "prod")
+	printLastRiskScorerPath()
+	printResp(s15Resp)
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 16: Empty SBOM Denied ([Rule sbom_empty])
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 16: EMPTY SBOM ATTESTATION DENIED ([Rule sbom_empty])")
+	fmt.Println("=========================================================================================")
+	s16Ref := "127.0.0.1:5001/scenario-16-empty-sbom:v1.0.0"
+	s16Digest := pushRandomImage(s16Ref)
+	emptySbomFile := filepath.Join(tempDir, "cyclonedx_empty.json")
+	_ = os.WriteFile(emptySbomFile, []byte(`{"bomFormat":"CycloneDX","specVersion":"1.5","components":[]}`), 0600)
+	signAndAttest(s16Ref, freshSLSAFile, emptySbomFile)
+	printAttachedAttestations(s16Ref, s16Digest)
+	s16Resp := sendAdmissionReview("scenario-16-uid", s16Ref, "prod")
+	printLastRiskScorerPath()
+	printResp(s16Resp)
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 17: VEX for a Different CVE Denied ([Rule vulnerability_vex_mismatch])
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 17: OPENVEX FOR DIFFERENT CVE DENIED ([Rule vulnerability_vex_mismatch])")
+	fmt.Println("=========================================================================================")
+	s17Ref := "127.0.0.1:5001/scenario-17-vex-mismatch:v1.0.0"
+	s17Digest := pushRandomImage(s17Ref)
+	signAndAttest(s17Ref, freshSLSAFile, "sample-app/attestations/cyclonedx.json")
+	attVuln17 := exec.Command("cosign", "attest", "--key", validKeyPath, "--yes", "--type", "https://cosign.sigstore.dev/attestation/vuln/v1", "--predicate", vulnScanFile, "--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s17Ref)
+	attVuln17.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+	_ = attVuln17.Run()
+	mismatchVexFile := filepath.Join(tempDir, "openvex_mismatch.json")
+	_ = os.WriteFile(mismatchVexFile, []byte(`{"statements":[{"vulnerability":{"name":"CVE-2026-99999"},"status":"not_affected","justification":"vulnerable_code_not_in_execute_path"}]}`), 0600)
+	attVex17 := exec.Command("cosign", "attest", "--key", validKeyPath, "--yes", "--type", "https://openvex.dev/ns/v0.2.0", "--predicate", mismatchVexFile, "--allow-http-registry=true", "--allow-insecure-registry=true", "--tlog-upload=false", s17Ref)
+	attVex17.Env = append(os.Environ(), "COSIGN_PASSWORD="+trustedPass)
+	_ = attVex17.Run()
+	printAttachedAttestations(s17Ref, s17Digest)
+	s17Resp := sendAdmissionReview("scenario-17-uid", s17Ref, "prod")
+	printLastRiskScorerPath()
+	printResp(s17Resp)
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 18: Forged Attestation Payload Denied ([Rule dsse_signature_invalid])
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 18: FORGED DSSE ATTESTATION PAYLOAD DENIED ([Rule dsse_signature_invalid])")
+	fmt.Println("=========================================================================================")
+	s18Ref := "127.0.0.1:5001/scenario-18-forged-att:v1.0.0"
+	s18Digest := pushRandomImage(s18Ref)
+	signAndAttest(s18Ref, freshSLSAFile, "sample-app/attestations/cyclonedx.json")
+	// Tamper the signed DSSE payload in the registry .att artifact without updating its signature
+	attTag18 := fmt.Sprintf("127.0.0.1:5001/scenario-18-forged-att:sha256-%s.att", strings.TrimPrefix(s18Digest, "sha256:"))
+	attRef18, _ := name.ParseReference(attTag18, name.Insecure)
+	attImg18, _ := remote.Image(attRef18)
+	attLayers18, _ := attImg18.Layers()
+	if len(attLayers18) > 0 {
+		rc, _ := attLayers18[0].Uncompressed()
+		origBytes, _ := io.ReadAll(rc)
+		rc.Close()
+		var env map[string]any
+		if json.Unmarshal(origBytes, &env) == nil {
+			forgedStmt := fmt.Sprintf(`{"_type":"https://in-toto.io/Statement/v1","subject":[{"name":"app","digest":{"sha256":"%s"}}],"predicateType":"https://slsa.dev/provenance/v1","predicate":{"runDetails":{"builder":{"id":"https://evil.example/forged"}}}}`, strings.TrimPrefix(s18Digest, "sha256:"))
+			env["payload"] = base64.StdEncoding.EncodeToString([]byte(forgedStmt))
+			forgedEnvBytes, _ := json.Marshal(env)
+			forgedLayer := static.NewLayer(forgedEnvBytes, types.MediaType("application/vnd.dsse.envelope.v1+json"))
+			forgedImg, _ := mutate.AppendLayers(empty.Image, forgedLayer)
+			_ = remote.Write(attRef18, forgedImg)
+		}
+	}
+	printAttachedAttestations(s18Ref, s18Digest)
+	s18Resp := sendAdmissionReview("scenario-18-uid", s18Ref, "prod")
+	printResp(s18Resp)
+
+	// -----------------------------------------------------------------------------------------
+	// SCENARIO 19 (Item 4): Persistence Across Webhook Restart (Tag Retarget + Rollback)
+	// -----------------------------------------------------------------------------------------
+	fmt.Println("\n=========================================================================================")
+	fmt.Println("SCENARIO 19: PERSISTENCE OF ADMITTED TAGS & BUILD TIMES ACROSS WEBHOOK RESTART")
+	fmt.Println("=========================================================================================")
+	s19Ref := "127.0.0.1:5001/scenario-19-persist:v2"
+	s19DigestV2 := pushRandomImage(s19Ref)
+	signAndAttest(s19Ref, freshSLSAFile, "sample-app/attestations/cyclonedx.json")
+	printAttachedAttestations(s19Ref, s19DigestV2)
+	s19Initial := sendAdmissionReview("scenario-19-init-uid", s19Ref, "prod")
+	fmt.Printf("[Before Restart] Admitting %s -> Allowed=%v\n", s19Ref, s19Initial.Response != nil && s19Initial.Response.Allowed)
+
+	// Kill and restart webhook pointing at the same -state-file
+	fmt.Println("[Restart] Stopping admission-webhook process and starting fresh instance with same -state-file...")
+	if webhookBinCmd != nil && webhookBinCmd.Process != nil {
+		_ = webhookBinCmd.Process.Kill()
+		_, _ = webhookBinCmd.Process.Wait()
+	}
+	if webhookLogFile != nil {
+		_ = webhookLogFile.Close()
+	}
+	webhookCtx2, webhookCancel2 := context.WithCancel(context.Background())
+	defer webhookCancel2()
+	webhookBinCmd, webhookLogFile = startWebhook(webhookCtx2)
+	waitHealthy()
+	fmt.Println("[Restart] Fresh admission-webhook instance is healthy.")
+
+	// 19a. Retarget tag s19Ref to new image digest after restart -> MUST BE DENIED (tag_retarget_violation)
+	s19Parsed, _ := name.ParseReference(s19Ref, name.Insecure)
+	s19DiffImg, _ := random.Image(2048, 2)
+	_ = remote.Write(s19Parsed, s19DiffImg)
+	s19RespRetarget := sendAdmissionReview("scenario-19-retarget-uid", s19Ref, "prod")
+	fmt.Println("[After Restart - Tag Retarget Check]")
+	printResp(s19RespRetarget)
+
+	// 19b. Submit older build timestamp for same repo under a new tag (:v1) after restart -> MUST BE DENIED (freshness rollback)
+	s19OldRef := "127.0.0.1:5001/scenario-19-persist:v1"
+	_ = pushRandomImage(s19OldRef)
+	olderBuiltAt := time.Now().UTC().Add(-48 * time.Hour).Format(time.RFC3339)
+	olderSLSAFile := filepath.Join(tempDir, "slsa_older_v1.json")
+	_ = os.WriteFile(olderSLSAFile, []byte(fmt.Sprintf(`{
+		"buildDefinition": {
+			"buildType": "https://actions.github.io/buildtypes/workflow/v1",
+			"externalParameters": {"workflow": {"ref": "refs/heads/main", "repository": "https://github.com/BYTEGUARDIAN14/aegischain"}},
+			"resolvedDependencies": [{"uri": "gcr.io/distroless/static:nonroot", "digest": {"sha256": "e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3"}}]
+		},
+		"runDetails": {
+			"builder": {"id": "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0"},
+			"metadata": {"invocationId": "https://github.com/BYTEGUARDIAN14/aegischain/actions/runs/10892833", "finishedOn": %q}
+		}
+	}`, olderBuiltAt)), 0600)
+	signAndAttest(s19OldRef, olderSLSAFile, "sample-app/attestations/cyclonedx.json")
+	s19RespRollback := sendAdmissionReview("scenario-19-rollback-uid", s19OldRef, "prod")
+	fmt.Println("[After Restart - Anti-Rollback Build Time Check]")
+	printResp(s19RespRollback)
+
+	var _ v1.Image = empty.Image
 	fmt.Println("=========================================================================================")
 }

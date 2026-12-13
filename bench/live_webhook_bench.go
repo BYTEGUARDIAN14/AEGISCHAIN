@@ -3,7 +3,9 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/tls"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -125,9 +127,24 @@ func main() {
 	}
 	fmt.Printf("      Successfully pushed %d distinct OCI images.\n", coldCount)
 
-	// 3. Concurrently sign the 50 images using real Cosign CLI and deploy/keys/cosign.key
-	keyPath := filepath.Join("deploy", "keys", "cosign.key")
-	pubKeyPath := filepath.Join("deploy", "keys", "cosign.pub")
+	// 3. Concurrently sign the 50 images using an ephemeral Cosign keypair with random in-memory password
+	keyDir, err := os.MkdirTemp("", "bench-keys-*")
+	if err != nil {
+		fmt.Printf("FATAL: MkdirTemp failed: %v\n", err)
+		os.Exit(1)
+	}
+	defer os.RemoveAll(keyDir)
+	randBytes := make([]byte, 16)
+	_, _ = rand.Read(randBytes)
+	benchPass := hex.EncodeToString(randBytes)
+	keyPath := filepath.Join(keyDir, "cosign.key")
+	pubKeyPath := filepath.Join(keyDir, "cosign.pub")
+	genCmd := exec.Command("cosign", "generate-key-pair", "--output-key-prefix", filepath.Join(keyDir, "cosign"))
+	genCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+benchPass)
+	if out, gErr := genCmd.CombinedOutput(); gErr != nil {
+		fmt.Printf("FATAL: Failed to generate ephemeral bench keypair: %v (out: %s)\n", gErr, string(out))
+		os.Exit(1)
+	}
 	fmt.Printf("[3/5] Concurrently signing and fully attesting %d images with Cosign CLI (8 worker pool)...\n", coldCount)
 
 	workerCount := 8
@@ -145,7 +162,7 @@ func main() {
 					"--tlog-upload=false",
 					job.ref,
 				)
-				cmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+				cmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+benchPass)
 				if out, err := cmd.CombinedOutput(); err != nil {
 					fmt.Printf("Cosign signing error on %s: %v (out: %s)\n", job.ref, err, string(out))
 					atomic.AddInt32(&signErrors, 1)
@@ -163,7 +180,7 @@ func main() {
 					"--tlog-upload=false",
 					job.ref,
 				)
-				slsaCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+				slsaCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+benchPass)
 				_ = slsaCmd.Run()
 
 				// Attach CycloneDX SBOM attestation
@@ -177,7 +194,7 @@ func main() {
 					"--tlog-upload=false",
 					job.ref,
 				)
-				sbomCmd.Env = append(os.Environ(), "COSIGN_PASSWORD=testpassword123")
+				sbomCmd.Env = append(os.Environ(), "COSIGN_PASSWORD="+benchPass)
 				_ = sbomCmd.Run()
 			}
 		}()

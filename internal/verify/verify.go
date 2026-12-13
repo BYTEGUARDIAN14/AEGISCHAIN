@@ -78,6 +78,10 @@ type SLSAPredicate struct {
 				Path       string `json:"path"`
 			} `json:"workflow"`
 		} `json:"externalParameters"`
+		ResolvedDependencies []struct {
+			URI    string            `json:"uri"`
+			Digest map[string]string `json:"digest"`
+		} `json:"resolvedDependencies"`
 	} `json:"buildDefinition"`
 	RunDetails struct {
 		Builder struct {
@@ -85,6 +89,8 @@ type SLSAPredicate struct {
 		} `json:"builder"`
 		Metadata struct {
 			InvocationID string `json:"invocationId"`
+			StartedOn    string `json:"startedOn"`
+			FinishedOn   string `json:"finishedOn"`
 		} `json:"metadata"`
 	} `json:"runDetails"`
 }

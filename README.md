@@ -135,46 +135,48 @@ npm run dev
 
 ## Attack Lab Verification Results
 
-AegisChain maintains both an in-process simulated verification suite for offline and CI/CD validation, and a live end-to-end verification harness.
+AegisChain maintains two clearly separated verification suites: an in-process engine-level suite using synthetic verification inputs, and a live registry + webhook suite running against an OCI registry, Cosign signatures/attestations, and the Python Risk Scorer.
 
-### Simulated In-Process Attack Matrix
+### Engine-Level Scenarios (In-Process)
 
-The 14 scenarios in the matrix below are automated in `attack-lab/runner.go` and executed by `make attack-lab` or `powershell -File attack-lab/run.ps1`. This suite runs as an **in-process simulated test harness** using synthesized verification target payloads and in-memory In-Toto attestations to validate policy gate logic without external network dependencies. Results are recorded in `bench/results/attack-lab.json`:
+The 14 scenarios below run in `attack-lab/runner.go` (`make attack-lab` or `powershell -File attack-lab/run.ps1`) as an **in-process engine-level suite** using synthetic `VerificationTarget` structs and OPA input maps without external network calls. Results are recorded in `bench/results/attack-lab.json`:
 
-| # | Scenario Name | Incident Mirrored | Expected Verdict | Actual Verdict | Status | Evidence and Policy Gate |
+| # | Scenario Name | Incident Mirrored | Expected Verdict | Actual Verdict | Status | Result File & Policy Gate |
 |---|---|---|---|---|---|---|
-| 01 | Clean Verified Workload | SolarWinds Baseline Control | allow | allow | PASS | SLSA L3 + Keyless Cosign + SBOM + Trivy Scan + Clean VEX (rule: `all_rules`) |
-| 02 | Unsigned Container Image | Shadow IT and Unauthorized Local Push | deny | deny | PASS | Denied by rule `signature_required` |
-| 03 | Tampered Layer Substitution | In-Flight Registry Layer Injection | deny | deny | PASS | Denied by rule `signature_required` |
-| 04 | Mutable Tag Retargeting | TOCTOU Tag Hijacking (:latest retargeted) | deny | deny | PASS | Denied by rule `digest_pinning_required` |
-| 05 | Wrong Signer Identity | Forked CI Workflow with valid Fulcio OIDC | deny | deny | PASS | Denied by rule `signature_required` |
-| 06 | Untrusted Build Platform | Compromised CI Runner without SLSA L3 | deny | deny | PASS | Denied by rule `provenance_required` |
-| 07 | Provenance Subject Mismatch | Attestation Replay Attack (Detached Hash) | deny | deny | PASS | Denied by rule `provenance_required` |
-| 08 | Critical KEV and OpenVEX | Log4Shell Zero-Day with Signed OpenVEX | deny to allow | Phase A: deny -> Phase B: allow | PASS | Phase A: blocked by 1 KEV; Phase B: admitted via signed VEX waiver |
-| 09 | Malicious Typosquat Dependency | crossenv AWS Credential Exfiltration | deny | deny | PASS | Denied by rule `dependency_risk_gate` (score 100/100) |
-| 10 | Dependency Confusion Collision | Internal Namespace Collision (v99.0.0) | deny | deny | PASS | Denied by rule `dependency_risk_gate` (score 100/100) |
-| 11 | Unapproved Base Image Swap | Trojaned Base Image Substitution | deny | deny | PASS | Denied by rule `base_image_allowlist` |
-| 12 | Rollback Downgrade Attack | Adversary Replay of Outdated Vulnerable Image | deny | deny | PASS | Denied by rule `freshness` (anti-rollback limit) |
-| 13 | Decision Ledger Tampering | Insider Storage Record Modification | tamper_detected | Tamper detected at record index 1 | PASS | Detected by rule `ledger_integrity` (SHA-256 chain broken) |
-| 14 | Upstream Outage Degraded Mode | OCI Registry / Rekor Downtime Outage | deny / audit | Enforce: deny / Audit: deny (mode=audit) | PASS | Circuit breaker enforced across protected namespaces |
+| 01 | Clean Verified Workload | SolarWinds Baseline Control | allow | allow | PASS | `bench/results/attack-lab.json` (`all_rules`) |
+| 02 | Unsigned Container Image | Shadow IT and Unauthorized Local Push | deny | deny | PASS | `bench/results/attack-lab.json` (`signature_required`) |
+| 03 | Tampered Layer Substitution | In-Flight Registry Layer Injection | deny | deny | PASS | `bench/results/attack-lab.json` (`signature_required`) |
+| 04 | Mutable Tag Retargeting | TOCTOU Tag Hijacking (:latest retargeted) | deny | deny | PASS | `bench/results/attack-lab.json` (`digest_pinning_required`) |
+| 05 | Wrong Signer Identity | Forked CI Workflow with valid Fulcio OIDC | deny | deny | PASS | `bench/results/attack-lab.json` (`signature_required`) |
+| 06 | Untrusted Build Platform | Compromised CI Runner without SLSA L3 | deny | deny | PASS | `bench/results/attack-lab.json` (`provenance_required`) |
+| 07 | Provenance Subject Mismatch | Attestation Replay Attack (Detached Hash) | deny | deny | PASS | `bench/results/attack-lab.json` (`provenance_required`) |
+| 08 | Critical KEV and OpenVEX | Log4Shell Zero-Day with Signed OpenVEX | deny to allow | Phase A: deny -> Phase B: allow | PASS | `bench/results/attack-lab.json` (`vulnerability_gate`) |
+| 09 | Malicious Typosquat Dependency | crossenv AWS Credential Exfiltration | deny | deny | PASS | `bench/results/attack-lab.json` (`dependency_risk_gate`) |
+| 10 | Dependency Confusion Collision | Internal Namespace Collision (v99.0.0) | deny | deny | PASS | `bench/results/attack-lab.json` (`dependency_risk_gate`) |
+| 11 | Unapproved Base Image Swap | Trojaned Base Image Substitution | deny | deny | PASS | `bench/results/attack-lab.json` (`base_image_allowlist`) |
+| 12 | Rollback Downgrade Attack | Adversary Replay of Outdated Vulnerable Image | deny | deny | PASS | `bench/results/attack-lab.json` (`freshness`) |
+| 13 | Decision Ledger Tampering | Insider Storage Record Modification | tamper_detected | Tamper detected at record index 1 | PASS | `bench/results/attack-lab.json` (`ledger_integrity`) |
+| 14 | Upstream Outage Degraded Mode | OCI Registry / Rekor Downtime Outage | deny / audit | Enforce: deny / Audit: deny (mode=audit) | PASS | `bench/results/attack-lab.json` (`circuit_breaker`) |
 
-**Simulated Attack Lab Result File**: Proved by `bench/results/attack-lab.json` (14/14 passed, 100.0% detection rate).
+**Engine-Level Suite Result File**: `bench/results/attack-lab.json` (14/14 passed).
 
-### Live End-to-End Attack Verification
+### Live Scenarios (OCI Registry + Real Cosign + TLS Admission Webhook)
 
-For live verification against a running registry and real Cosign cryptography, `attack-lab/live_attack_scenarios_2_to_5.go` deploys real container images to an active OCI registry (`127.0.0.1:5001`), signs artifacts with real keys, and sends live HTTP/TLS Kubernetes `AdmissionReview` requests to the webhook controller:
-- **Scenario 02 (Unsigned Image)**: HTTP 403 Forbidden (`AegisChain Policy Enforce Denial: Container app: verification failed (50/100) - [Rule signature_required] Artifact has zero valid cryptographic signatures`).
-- **Scenario 03 (Tampered Layers)**: HTTP 403 Forbidden (`AegisChain Policy Enforce Denial: Container app: verification failed (50/100) - signature broken by mutated digest`).
-- **Scenario 04 (Mutable Tag)**: HTTP 403 Forbidden (`AegisChain Policy Enforce Denial: Container app: verification failed (50/100) - unpinned mutable tag denied`).
-- **Scenario 05 (Wrong Signer)**: HTTP 403 Forbidden (`AegisChain Policy Enforce Denial: Container app: verification failed (50/100) - signed by unauthorized rogue key`).
+For live verification against a running OCI registry (`127.0.0.1:5001`), real Cosign ECDSA signatures/DSSE attestations, live Python Risk Scorer (`127.0.0.1:8088`), and HTTPS `AdmissionReview` requests to `cmd/admission-webhook` (`https://127.0.0.1:8443/validate`), run `go run ./attack-lab/live/main.go`. Covered live scenarios (02–19):
+- **Scenarios 02–05**: Unsigned image (`signature_required`), copied signature (`signature_digest_mismatch`), mutable tag retargeting (`signature_required`), untrusted signing key (`untrusted_signing_key`).
+- **Scenarios 06–07**: Valid signature without attestations (`provenance_required`, `sbom_required`, `base_image_missing`, `build_time_missing`), rogue-signed DSSE attestation (`dsse_signature_invalid`).
+- **Scenarios 08–09**: Critical KEV CVE (`vulnerability_gate`), waived via signed OpenVEX (`200 OK` allow).
+- **Scenarios 10–13**: Unapproved base image (`base_image_allowlist`), privileged pod (`privileged_workload_extra_scrutiny`), stale build (`freshness`), malicious typosquat `crossenv` scored via Python Risk Scorer (`dependency_risk_gate`).
+- **Scenarios 14–18**: Missing base image (`base_image_missing`), missing build timestamp (`build_time_missing`), empty SBOM (`sbom_empty`), OpenVEX for a different CVE (`vulnerability_vex_mismatch`), forged DSSE attestation payload (`dsse_signature_invalid`).
+- **Scenario 19**: Restart persistence — kills and restarts `admission-webhook` with `-state-file` and proves `tag_retarget_violation` and `freshness` anti-rollback enforcement survive restart.
 
 To run the attack lab test suites:
 ```bash
-# In-process simulated attack matrix
+# Engine-level in-process attack matrix -> bench/results/attack-lab.json
 go run ./attack-lab/runner.go
 
-# Live registry and Cosign attack verification
-go run ./attack-lab/live_attack_scenarios_2_to_5.go
+# Live registry, Cosign, and TLS webhook scenarios (02-19)
+go run ./attack-lab/live/main.go
 ```
 
 ## Empirically Measured Benchmarks
@@ -187,34 +189,26 @@ The numbers below are measured by `bench/runner/main.go` and recorded in `bench/
 
 | Benchmark Metric | Target SLO | Empirically Measured Result | Result File Citation | Measurement Context and Caveats |
 |---|---|---|---|---|
-| Warm Cache Admission Latency (p50) | < 100.0 ms | 1.10 ms | `bench/results/benchmarks.json` | In-process concurrent evaluation (10 workers, 500 requests) |
-| Warm Cache Admission Latency (p95) | < 300.0 ms | 2.66 ms | `bench/results/benchmarks.json` | Target SLO met (2.66 ms < 300 ms SLO threshold) |
-| Warm Cache Admission Latency (p99) | < 500.0 ms | 3.98 ms | `bench/results/benchmarks.json` | Tail latency bounded under sustained concurrency |
-| Cold Cache Evaluation Latency (p50) | < 500.0 ms | 0.52 ms | `bench/results/latency.json` | Sequential single-goroutine evaluation (50 distinct targets) |
-| Cold Cache Evaluation Latency (p95) | < 1000.0 ms | 1.53 ms | `bench/results/latency.json` | Full OPA Rego v1 evaluation with synthetic target structs |
-| Sustained Admission Throughput | > 1000 req/s | 7,726 req/s | `bench/results/benchmarks.json` | In-memory evaluation across 10 concurrent worker goroutines |
+| Warm Cache Admission Latency (p50) | < 100.0 ms | 1.677 ms | `bench/results/benchmarks.json` | In-process concurrent evaluation (10 workers, 500 requests) |
+| Warm Cache Admission Latency (p95) | < 300.0 ms | 6.122 ms | `bench/results/benchmarks.json` | Target SLO met (6.122 ms < 300 ms SLO threshold) |
+| Warm Cache Admission Latency (p99) | < 500.0 ms | 9.664 ms | `bench/results/benchmarks.json` | Tail latency bounded under sustained concurrency |
+| Cold Cache Evaluation Latency (p50) | < 500.0 ms | 0.519 ms | `bench/results/latency.json` | Sequential single-goroutine evaluation (50 distinct targets) |
+| Cold Cache Evaluation Latency (p95) | < 1000.0 ms | 1.611 ms | `bench/results/latency.json` | Full OPA Rego v1 evaluation with synthetic target structs |
+| Sustained Admission Throughput | > 1000 req/s | 4,008 req/s | `bench/results/benchmarks.json` | In-memory evaluation across 10 concurrent worker goroutines |
 | False Positive Rate (FPR) | 0.00% | 0.00% (0 / 25) | `bench/results/benchmarks.json` | Evaluated across 25 distinct clean build configurations |
-| Webhook Memory Footprint (Heap) | < 64.0 MB | 5.89 MB | `bench/results/latency.json` | Measured via runtime.MemStats (HeapAlloc) |
-| Webhook Total System Memory (Sys) | < 128.0 MB | 32.14 MB | `bench/results/latency.json` | Bounded memory consumption with active OPA engine |
+| Webhook Memory Footprint (Heap) | < 64.0 MB | 1.57 MB | `bench/results/latency.json` | Measured via runtime.MemStats (HeapAlloc) |
+| Webhook Total System Memory (Sys) | < 128.0 MB | 30.27 MB | `bench/results/latency.json` | Bounded memory consumption with active OPA engine |
 
-**In-Process Latency Note**: In this in-memory test suite, cold evaluation runs sequentially in a single goroutine (0.52 ms p50) without network I/O, whereas warm evaluation runs across 10 concurrent worker goroutines (1.10 ms p50) contending for Go scheduler CPU threads and synchronization primitives.
+**In-Process Latency & OS Timer Note**: Cold evaluation runs sequentially in a single goroutine (`0.519 ms` p50) without network I/O, whereas warm evaluation runs across 10 concurrent worker goroutines (`1.677 ms` p50) contending for Go scheduler threads. Note that `min_ms: 0` in `bench/results/latency.json` reflects Windows high-resolution timer granularity limits for sub-millisecond in-memory calls.
 
-### 2. Live End-to-End Admission Benchmark (Real TLS + Real Registry + Real Cosign)
+### 2. Live End-to-End Admission Benchmark (In-Memory Registry + Local TLS Webhook + Real Cosign)
 
-To measure production conditions with real network I/O, `bench/live_webhook_bench.go` executes an end-to-end benchmark against a live OCI registry (`127.0.0.1:5001`) with real Sigstore Cosign signatures and TLS HTTP requests to the webhook controller:
-
-| Live Benchmark Phase | Measured Latency | Operational Breakdown |
-|---|---|---|
-| **Cold Admission Request** | **1188.31 ms** | Real TLS handshake, remote registry manifest resolution, Cosign subprocess execution, in-toto attestation retrieval, OPA Rego evaluation, and ledger write. |
-| **Warm Admission Requests (Avg)** | **1011.86 ms** | Live TLS request, resolver cache hit, verifier report cache hit, Cosign signature validation, and OPA policy evaluation. |
-| **Cold to Warm Ratio** | **1.17x** | Cold is slower than warm due to initial network resolution and subprocess initialization. |
-
-To run the benchmarks independently:
+`bench/live_webhook_bench.go` executes an end-to-end benchmark against an in-memory OCI registry (`127.0.0.1:5001`) with real Cosign signatures/attestations and TLS requests to `cmd/admission-webhook` (not yet persisted to a result JSON file or measured through a `kind` cluster). Run it locally with:
 ```bash
-# In-process engine benchmark
+# In-process engine benchmark -> bench/results/benchmarks.json & bench/results/latency.json
 go run ./bench/runner/main.go
 
-# Live TLS webhook and registry benchmark
+# Live TLS webhook and in-memory registry benchmark
 go run ./bench/live_webhook_bench.go
 ```
 
@@ -249,7 +243,9 @@ The Dependency Risk Scorer evaluates dependency sets from SBOMs and package mani
 | **Release Cadence Anomaly** | +15 pts | Version jump > 3 major versions or multiple releases within 1 hour | Informational |
 | **Repository Health** | +15 pts | OpenSSF Scorecard score < 4.0 | Contributes to score |
 
-**Empirical Evaluation Result**: Proved by `bench/results/risk-scorer-eval.json`. Evaluated against a 35-package labeled corpus (`risk-scorer/eval/corpus.json`): 13 True Positives, 22 True Negatives, 0 False Positives, 0 False Negatives (Precision: 100.0%, Recall: 100.0%, F1-Score: 1.0000).
+**Empirical Evaluation Results**:
+- **Synthetic Curated Corpus** (`bench/results/risk-scorer-eval.json`, 35 packages in `risk-scorer/eval/corpus.json`): 13 True Positives, 22 True Negatives, 0 False Positives, 0 False Negatives (Precision: `1.0000`, Recall: `1.0000`, F1-Score: `1.0000`).
+- **Independent Public Advisory Corpus** (`bench/results/public-advisory-eval.json`, 100 packages fetched via `risk-scorer/eval/eval_public_advisories.py` from GitHub Malware Advisories + PyPI/npm top feeds): 0 True Positives, 40 True Negatives, 0 False Positives, 60 False Negatives (Precision: `0.0000`, Recall: `0.0000` when evaluating package names without live OSV API lookups or tarball script inspection).
 
 ## STRIDE Threat Model Mapping
 

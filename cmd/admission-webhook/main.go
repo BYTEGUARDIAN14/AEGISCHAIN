@@ -21,6 +21,8 @@ func main() {
 		dataDir           string
 		publicKeyPath     string
 		breakGlassKeyPath string
+		stateFilePath     string
+		trustPoliciesPath string
 		enforceNamespaces string
 		auditNamespaces   string
 		defaultMode       string
@@ -34,6 +36,8 @@ func main() {
 	flag.StringVar(&dataDir, "data-dir", "policies/data", "Directory containing policy data and exemptions")
 	flag.StringVar(&publicKeyPath, "public-key", "deploy/keys/cosign.pub", "Path to Cosign public key for verification")
 	flag.StringVar(&breakGlassKeyPath, "break-glass-key", "", "Path to public key for verifying emergency break-glass tokens")
+	flag.StringVar(&stateFilePath, "state-file", os.Getenv("AEGISCHAIN_STATE_PATH"), "Path to persist admitted tag and build-time state across restarts")
+	flag.StringVar(&trustPoliciesPath, "trust-policies", os.Getenv("TRUST_POLICIES_PATH"), "Optional JSON file mapping namespaces to TrustPolicy specs")
 	flag.StringVar(&enforceNamespaces, "enforce-namespaces", "prod,default", "Comma-separated namespaces where policy is strictly enforced")
 	flag.StringVar(&auditNamespaces, "audit-namespaces", "staging,dev", "Comma-separated namespaces running in audit mode")
 	flag.StringVar(&defaultMode, "default-mode", "enforce", "Default evaluation mode (enforce | audit)")
@@ -69,6 +73,8 @@ func main() {
 		DataDir:           dataDir,
 		PublicKeyPath:     publicKeyPath,
 		BreakGlassKeyPath: breakGlassKeyPath,
+		StatePath:         stateFilePath,
+		TrustPoliciesPath: trustPoliciesPath,
 		EnforceNamespaces: splitCommaList(enforceNamespaces),
 		AuditNamespaces:   splitCommaList(auditNamespaces),
 		DefaultMode:       defaultMode,

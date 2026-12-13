@@ -111,6 +111,9 @@ export default function App() {
   const [pkgSearch, setPkgSearch] = useState('crossenv');
   const [pkgResult, setPkgResult] = useState<PackageRiskResult>(() => calculatePackageRisk('crossenv'));
 
+  // Live backend connectivity state
+  const [apiOffline, setApiOffline] = useState(true);
+
   // Toasts
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
 
@@ -128,30 +131,35 @@ export default function App() {
     fetch(`${API_BASE}/api/v1/decisions`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!cancelled && data && Array.isArray(data.decisions) && data.decisions.length > 0) {
-          const mapped: Decision[] = data.decisions.map((d: any) => ({
-            id: d.decision_id,
-            image: d.subject?.image || 'unknown',
-            digest: d.subject?.digest || 'sha256:unknown',
-            namespace: d.subject?.namespace || 'prod',
-            mode: d.mode === 'audit' ? 'audit' : 'enforce',
-            verdict: d.verdict === 'allow' ? 'allow' : 'deny',
-            trustScore: typeof d.trust_score === 'number' ? d.trust_score : 0,
-            timestamp: d.timestamp || 'just now',
-            rulesEvaluated: Array.isArray(d.rules)
-              ? d.rules.map((r: any) => ({
-                  name: r.id,
-                  status: r.result === 'pass' ? 'pass' : 'fail',
-                  latencyMs: 0.1,
-                }))
-              : undefined,
-          }));
-          setDecisions(mapped);
-          setSelectedDecision(mapped[0]);
+        if (!cancelled && data && Array.isArray(data.decisions)) {
+          setApiOffline(false);
+          if (data.decisions.length > 0) {
+            const mapped: Decision[] = data.decisions.map((d: any) => ({
+              id: d.decision_id,
+              image: d.subject?.image || 'unknown',
+              digest: d.subject?.digest || 'sha256:unknown',
+              namespace: d.subject?.namespace || 'prod',
+              mode: d.mode === 'audit' ? 'audit' : 'enforce',
+              verdict: d.verdict === 'allow' ? 'allow' : 'deny',
+              trustScore: typeof d.trust_score === 'number' ? d.trust_score : 0,
+              timestamp: d.timestamp || 'just now',
+              rulesEvaluated: Array.isArray(d.rules)
+                ? d.rules.map((r: any) => ({
+                    name: r.id,
+                    status: r.result === 'pass' ? 'pass' : 'fail',
+                    latencyMs: 0.1,
+                  }))
+                : undefined,
+            }));
+            setDecisions(mapped);
+            setSelectedDecision(mapped[0]);
+          }
         }
       })
       .catch(() => {
-        // Offline / static mode: retain fixture data silently
+        if (!cancelled) {
+          setApiOffline(true);
+        }
       });
 
     return () => {
@@ -383,6 +391,30 @@ export default function App() {
           handleRestoreLedger();
         }}
       />
+
+      {apiOffline && (
+        <div
+          id="banner-offline-sample"
+          role="status"
+          style={{
+            marginTop: '12px',
+            marginBottom: '12px',
+            padding: '10px 16px',
+            borderRadius: '10px',
+            background: 'rgba(245, 158, 11, 0.14)',
+            border: '1px solid rgba(245, 158, 11, 0.45)',
+            color: '#fbbf24',
+            fontSize: '13px',
+            fontWeight: 600,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <AlertTriangle size={16} />
+          <span>Offline: sample data — Trust Engine API ({API_BASE}) is unreachable; displaying local fixture data.</span>
+        </div>
+      )}
 
       {/* Navigation tabs */}
       <nav className="nav-tabs" role="tablist">

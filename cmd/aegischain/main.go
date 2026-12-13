@@ -183,7 +183,7 @@ func evaluateArtifact(ctx context.Context, imageRef, keyPath, policyPath, dataDi
 					"valid":    len(target.Signatures) > 0,
 					"mode":     sigMode,
 					"issuer":   "https://token.actions.githubusercontent.com",
-					"identity": "https://github.com/BYTEGUARDIAN14/aegischain/.github/workflows/release.yml@refs/tags/v1.0.0",
+					"identity": "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/release-slsa3.yml@refs/tags/v1.0.0",
 				},
 				"provenance": map[string]any{
 					"present":        hasSLSA,

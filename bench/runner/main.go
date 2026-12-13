@@ -190,8 +190,9 @@ func main() {
 			},
 			"signature": map[string]interface{}{
 				"valid":    true,
+				"mode":     "keyless",
 				"issuer":   "https://token.actions.githubusercontent.com",
-				"identity": "https://github.com/BYTEGUARDIAN14/aegischain/.github/workflows/ci.yml@refs/heads/main",
+				"identity": "https://github.com/BYTEGUARDIAN14/AEGISCHAIN/.github/workflows/release-slsa3.yml@refs/tags/v1.0.0",
 			},
 			"provenance": map[string]interface{}{
 				"present":        true,
@@ -209,6 +210,7 @@ func main() {
 			},
 			"risk": map[string]interface{}{
 				"score":                  0,
+				"threshold":              65,
 				"has_malicious_packages": false,
 			},
 			"freshness": map[string]interface{}{

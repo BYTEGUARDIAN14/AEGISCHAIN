@@ -615,7 +615,7 @@ func fallbackScorePackage(name, ecosystem, version string) risk.PackageScore {
 				{Category: "typosquatting", Name: "separator_trick", ScoreDelta: 80, Severity: "CRITICAL", Evidence: "Matches normalized top package 'cross-env'"},
 			},
 		}
-	case "requsts", "reqests", "lod-ash", "reactt", "chslk", "expresss", "botoo3":
+	case "requsts", "reqests", "lod-ash", "reactt", "chslk", "botoo3":
 		return risk.PackageScore{
 			Name: name, Ecosystem: ecosystem, Version: version,
 			Score: 85, RiskLevel: "CRITICAL", IsMalicious: false, HardGateTriggered: true,

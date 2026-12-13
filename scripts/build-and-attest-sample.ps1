@@ -130,8 +130,10 @@ $privKey = "$keyDir/cosign.key"
 $pubKey = "$keyDir/cosign.pub"
 
 if (-not (Test-Path $privKey)) {
-    Write-Host "Generating test Cosign keypair in $keyDir..."
-    $env:COSIGN_PASSWORD = ""
+    if (-not $env:COSIGN_PASSWORD) {
+        throw "COSIGN_PASSWORD environment variable must be set to generate Cosign keypair"
+    }
+    Write-Host "Generating Cosign keypair in $keyDir..."
     cosign generate-key-pair --output-key-prefix "$keyDir/cosign"
 }
 

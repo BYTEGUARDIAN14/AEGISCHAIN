@@ -5,6 +5,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/sha256"
+	"crypto/tls"
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
@@ -72,7 +73,7 @@ var (
 		},
 		[]string{"reason", "mode"},
 	)
-	allowedIdentityRegex = regexp.MustCompile(`^https://github\.com/BYTEGUARDIAN14/.*`)
+	allowedIdentityRegex = regexp.MustCompile(`^https://github\.com/BYTEGUARDIAN14/AEGISCHAIN/\.github/workflows/release-slsa3\.yml@(refs/tags/v[0-9]+\.[0-9]+\.[0-9]+|refs/heads/main)$`)
 )
 
 func init() {
@@ -92,6 +93,9 @@ type Config struct {
 	DataDir           string
 	PublicKeyPath     string
 	BreakGlassKeyPath string
+	StatePath         string
+	TrustPoliciesPath string
+	NamespacePolicies map[string]NamespaceTrustPolicy
 	EnforceNamespaces []string
 	AuditNamespaces   []string
 	DefaultMode       string // "enforce" or "audit"
@@ -144,6 +148,7 @@ type AdmissionServer struct {
 	policyEngine          *policy.Engine
 	ledger                *ledger.Ledger
 	ledgerPath            string
+	statePath             string
 	publicKeyECDSA        *ecdsa.PublicKey
 	policyVersion         string
 	trustedKeyFingerprint string
@@ -153,6 +158,8 @@ type AdmissionServer struct {
 	admittedTagsMu        sync.RWMutex
 	admittedBuildTimes    map[string]time.Time // namespace:repo -> newest admitted build time
 	admittedBuildTimesMu  sync.RWMutex
+	namespacePolicies     map[string]NamespaceTrustPolicy
+	namespacePoliciesMu   sync.RWMutex
 	riskClient            *risk.Client
 }
 
@@ -253,21 +260,37 @@ func NewAdmissionServer(ctx context.Context, cfg Config) (*AdmissionServer, erro
 		}
 	}
 
-	return &AdmissionServer{
+	srv := &AdmissionServer{
 		cfg:                   cfg,
 		resolver:              res,
 		verifier:              verifier,
 		policyEngine:          engine,
 		ledger:                decLedger,
 		ledgerPath:            ledgerPath,
+		statePath:             cfg.StatePath,
 		publicKeyECDSA:        pubECDSA,
 		policyVersion:         "v1.0.0",
 		trustedKeyFingerprint: trustedKeyFingerprint,
 		evaluationCache:       make(map[string]EvaluationCacheEntry),
 		admittedTags:          make(map[string]string),
 		admittedBuildTimes:    make(map[string]time.Time),
+		namespacePolicies:     make(map[string]NamespaceTrustPolicy),
 		riskClient:            risk.NewClient(riskScorerURL, 2*time.Second),
-	}, nil
+	}
+	for ns, pol := range cfg.NamespacePolicies {
+		srv.namespacePolicies[ns] = pol
+	}
+	if cfg.TrustPoliciesPath != "" {
+		if err := srv.loadTrustPoliciesFile(cfg.TrustPoliciesPath); err != nil {
+			slog.Warn("Failed to load TrustPolicies file", "path", cfg.TrustPoliciesPath, "error", err)
+		}
+	}
+	if srv.statePath != "" {
+		if err := srv.loadPersistedState(); err != nil && !os.IsNotExist(err) {
+			slog.Warn("Failed to load persisted admission state", "path", srv.statePath, "error", err)
+		}
+	}
+	return srv, nil
 }
 
 // RevokeDigest flags an immutable image digest as revoked and immediately flushes it from the evaluation cache.
@@ -627,11 +650,6 @@ func (s *AdmissionServer) handleMutate(w http.ResponseWriter, r *http.Request) {
 	writeAdmissionResponse(w, resp)
 }
 
-func (s *AdmissionServer) evaluateContainer(ctx context.Context, imageRef, namespace string, meta WorkloadMeta) (string, int, []ledger.RuleResult, error) {
-	verdict, score, rules, _, err := s.evaluateContainerWithDigest(ctx, imageRef, namespace, meta)
-	return verdict, score, rules, err
-}
-
 func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, imageRef, namespace string, meta WorkloadMeta) (string, int, []ledger.RuleResult, string, error) {
 	// 1. Resolve digest
 	digest, err := s.resolver.Resolve(ctx, imageRef)
@@ -905,14 +923,28 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 						if err := json.Unmarshal(data, &env); err == nil && len(env.Signatures) > 0 {
 							payloadBytes, err := base64.StdEncoding.DecodeString(env.Payload)
 							if err != nil {
-								continue
+								rule := ledger.RuleResult{
+									ID:          "dsse_signature_invalid",
+									Result:      "fail",
+									Reason:      fmt.Sprintf("Corrupt DSSE attestation payload encoding for %s: %v", env.PayloadType, err),
+									Remediation: "Re-attest statement with valid base64 DSSE payload",
+								}
+								s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse payload invalid"))
+								return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse payload invalid")
 							}
 
 							// Cryptographically verify DSSE envelope signature against public key
 							if s.publicKeyECDSA != nil {
 								sigBytes, err := base64.StdEncoding.DecodeString(env.Signatures[0].Sig)
 								if err != nil {
-									continue
+									rule := ledger.RuleResult{
+										ID:          "dsse_signature_invalid",
+										Result:      "fail",
+										Reason:      fmt.Sprintf("Corrupt DSSE signature encoding for %s: %v", env.PayloadType, err),
+										Remediation: "Attest statements using the authorized release signing key",
+									}
+									s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse signature invalid"))
+									return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse signature invalid")
 								}
 								pae := dssePAE(env.PayloadType, payloadBytes)
 								h := sha256.Sum256(pae)
@@ -920,7 +952,7 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 									rule := ledger.RuleResult{
 										ID:          "dsse_signature_invalid",
 										Result:      "fail",
-										Reason:      fmt.Sprintf("Cryptographic DSSE envelope verification failed for predicate %s: signature was produced by an untrusted private key", env.PayloadType),
+										Reason:      fmt.Sprintf("Cryptographic DSSE envelope verification failed for predicate %s: signature was produced by an untrusted private key or payload was forged", env.PayloadType),
 										Remediation: "Attest statements using the authorized release signing key matching cluster public key",
 									}
 									s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse signature invalid"))
@@ -932,8 +964,17 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 							if err := json.Unmarshal(payloadBytes, &stmt); err == nil && stmt.PredicateType != "" {
 								target.Attestations[stmt.PredicateType] = stmt
 							}
+						} else if s.publicKeyECDSA != nil {
+							// Fail-closed: unsigned or un-enveloped attestation layers are rejected in key mode
+							rule := ledger.RuleResult{
+								ID:          "dsse_signature_invalid",
+								Result:      "fail",
+								Reason:      "Unsigned or malformed DSSE attestation envelope encountered",
+								Remediation: "Sign all in-toto attestations in DSSE envelopes using cosign attest",
+							}
+							s.cacheEvaluation(cacheKey, "deny", 0, []ledger.RuleResult{rule}, errors.New("dsse signature invalid"))
+							return "deny", 0, []ledger.RuleResult{rule}, digest, errors.New("dsse signature invalid")
 						} else {
-							// Direct un-enveloped statement
 							var stmt verify.AttestationStatement
 							if err := json.Unmarshal(data, &stmt); err == nil && stmt.PredicateType != "" {
 								target.Attestations[stmt.PredicateType] = stmt
@@ -945,17 +986,67 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		}
 	}
 
-	// 6. Derive OPA Input Values dynamically from Image Config, Pod Spec, Verified Attestations, and Real Scorer
-	mode := s.getNamespaceMode(namespace)
+	// 6. Derive OPA Input Values dynamically from Namespace TrustPolicy, SLSA Provenance, Image Config, and Scorer
+	nsPolicy := s.getNamespacePolicy(ctx, namespace)
+	mode := nsPolicy.Mode
 
-	// Extract built_at and base_image from OCI image config and signed annotations
-	builtAt := ""
+	// Extract SLSA provenance fields (subject_digest, build timestamp, base image dependency, builder, repo)
+	provPresent := false
+	provBuilderID := ""
+	provSourceRepo := ""
+	provSubjectDigest := ""
+	slsaBuiltAt := ""
+	slsaBaseImage := ""
+
+	if slsaStmt, exists := target.Attestations[verify.PredicateSLSAProvenance]; exists {
+		for _, sub := range slsaStmt.Subject {
+			if d, ok := sub.Digest["sha256"]; ok && d != "" {
+				provSubjectDigest = "sha256:" + strings.TrimPrefix(d, "sha256:")
+				break
+			}
+		}
+
+		var pred verify.SLSAPredicate
+		if err := json.Unmarshal(slsaStmt.Predicate, &pred); err != nil || pred.RunDetails.Builder.ID == "" {
+			var inner verify.AttestationStatement
+			if err := json.Unmarshal(slsaStmt.Predicate, &inner); err == nil && len(inner.Predicate) > 0 {
+				if provSubjectDigest == "" {
+					for _, sub := range inner.Subject {
+						if d, ok := sub.Digest["sha256"]; ok && d != "" {
+							provSubjectDigest = "sha256:" + strings.TrimPrefix(d, "sha256:")
+							break
+						}
+					}
+				}
+				_ = json.Unmarshal(inner.Predicate, &pred)
+			}
+		}
+		if pred.RunDetails.Builder.ID != "" {
+			provPresent = true
+			provBuilderID = pred.RunDetails.Builder.ID
+			provSourceRepo = pred.BuildDefinition.ExternalParameters.Workflow.Repository
+			if pred.RunDetails.Metadata.FinishedOn != "" {
+				slsaBuiltAt = pred.RunDetails.Metadata.FinishedOn
+			} else if pred.RunDetails.Metadata.StartedOn != "" {
+				slsaBuiltAt = pred.RunDetails.Metadata.StartedOn
+			}
+			for _, dep := range pred.BuildDefinition.ResolvedDependencies {
+				if d, ok := dep.Digest["sha256"]; ok && d != "" {
+					slsaBaseImage = "sha256:" + strings.TrimPrefix(d, "sha256:")
+					break
+				}
+			}
+		}
+	}
+
+	// Derive build time strictly from SLSA provenance -> OCI config -> signed annotation (no time.Now() fail-open)
+	builtAt := slsaBuiltAt
 	baseImageDigest := ""
 
 	if parsedTargetRef, err := name.ParseReference(mappedRef, name.Insecure); err == nil {
 		if targetImg, err := remote.Image(parsedTargetRef, remote.WithContext(ctx)); err == nil {
 			if cfg, err := targetImg.ConfigFile(); err == nil && cfg != nil {
-				if !cfg.Created.IsZero() {
+				if builtAt == "" && !cfg.Created.IsZero() && cfg.Created.Year() > 1970 {
 					builtAt = cfg.Created.UTC().Format(time.RFC3339)
 				}
 				if val, ok := cfg.Config.Labels["org.opencontainers.image.base.digest"]; ok && val != "" {
@@ -966,17 +1057,14 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 			}
 		}
 	}
+	if baseImageDigest == "" && slsaBaseImage != "" {
+		baseImageDigest = slsaBaseImage
+	}
 	if baseImageDigest == "" && lastSignedBaseImage != "" {
 		baseImageDigest = lastSignedBaseImage
 	}
 	if builtAt == "" && lastSignedBuiltAt != "" {
 		builtAt = lastSignedBuiltAt
-	}
-	if baseImageDigest == "" {
-		baseImageDigest = "sha256:e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3"
-	}
-	if builtAt == "" {
-		builtAt = time.Now().UTC().Format(time.RFC3339)
 	}
 
 	// Extract vulnerabilities from verified PredicateVulnScan attestation
@@ -1100,19 +1188,19 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		}
 	}
 
-	// Derive Dependency Risk Score from verified CycloneDX SBOM using Real Scorer
-	riskScore := 10
+	// Derive Dependency Risk Score from verified CycloneDX SBOM (unknown/empty fails closed; no assumed count=42 or score=10)
+	riskScore := 100
 	hasMalicious := false
+	riskScorerPath := "unscored"
 	var bomComponents []risk.Component
 	sbomPresent := false
 	compCount := 0
 
 	if sbomStmt, exists := target.Attestations[verify.PredicateCycloneDXSBOM]; exists {
 		sbomPresent = true
-		compCount = 42
 		var bom map[string]interface{}
 		if err := json.Unmarshal(sbomStmt.Predicate, &bom); err == nil {
-			if comps, ok := bom["components"].([]interface{}); ok && len(comps) > 0 {
+			if comps, ok := bom["components"].([]interface{}); ok {
 				compCount = len(comps)
 				for _, c := range comps {
 					if cMap, ok := c.(map[string]interface{}); ok {
@@ -1136,27 +1224,48 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 
 		if len(bomComponents) > 0 {
 			if s.riskClient != nil {
-				if res, err := s.riskClient.ScoreSBOM(ctx, bomComponents, namespace, 65); err == nil && res != nil {
+				if res, err := s.riskClient.ScoreSBOM(ctx, bomComponents, namespace, nsPolicy.MaxDependencyRiskScore); err == nil && res != nil {
 					riskScore = res.OverallRiskScore
 					hasMalicious = res.HasMaliciousPackages
+					riskScorerPath = "python-service"
 				} else {
 					riskScore, hasMalicious = evaluateComponentsInProcess(bomComponents)
+					riskScorerPath = "go-fallback"
 				}
 			} else {
 				riskScore, hasMalicious = evaluateComponentsInProcess(bomComponents)
+				riskScorerPath = "go-fallback"
 			}
 		}
 	}
+	slog.Info("Evaluated dependency risk score",
+		"image", imageRef,
+		"namespace", namespace,
+		"risk_scorer_path", riskScorerPath,
+		"risk_score", riskScore,
+		"threshold", nsPolicy.MaxDependencyRiskScore,
+		"components", compCount,
+	)
 
-	// Derive Signature Identity & Issuer directly from signature payload / verified claims
+	// Derive Signature Identity & Issuer directly from verified signature payload (never assumed)
 	sigIdentity := lastSignerIdentity
 	sigIssuer := lastSignerIssuer
+	sigMode := "unknown"
+	if s.publicKeyECDSA != nil {
+		sigMode = "key"
+	} else if sigIssuer != "" || sigIdentity != "" {
+		sigMode = "keyless"
+	}
 
-	// Anti-rollback detection against previously admitted build timestamps for same namespace+repo
+	// Derive Anti-Rollback strictly from TrustPolicy and persisted/admitted build timestamps
+	antiRollbackEnabled := true
+	if nsPolicy.AntiRollback != nil {
+		antiRollbackEnabled = *nsPolicy.AntiRollback
+	}
 	rollbackDetected := false
 	parsedBuiltAt, builtAtErr := time.Parse(time.RFC3339, builtAt)
 	buildKey := fmt.Sprintf("%s:%s", namespace, repoName)
-	if builtAtErr == nil {
+	if antiRollbackEnabled && builtAtErr == nil {
 		s.admittedBuildTimesMu.RLock()
 		if prevBuiltAt, ok := s.admittedBuildTimes[buildKey]; ok && parsedBuiltAt.Before(prevBuiltAt) {
 			rollbackDetected = true
@@ -1164,25 +1273,32 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		s.admittedBuildTimesMu.RUnlock()
 	}
 
+	maxAgeHours := nsPolicy.MaxImageAgeDays * 24
+	if maxAgeHours <= 0 {
+		maxAgeHours = 720
+	}
+
 	opaInput := map[string]interface{}{
 		"mode": mode,
+		"policy": map[string]interface{}{
+			"trusted_builders":     nsPolicy.TrustedBuilders,
+			"expected_source_repo": nsPolicy.ExpectedSourceRepo,
+		},
 		"subject": map[string]interface{}{
 			"digest":    digest,
 			"reference": imageRef,
 		},
 		"signature": map[string]interface{}{
-			"valid": true,
-			"mode": func() string {
-				if s.publicKeyECDSA != nil {
-					return "key"
-				}
-				return "keyless"
-			}(),
+			"valid":    sigFound,
+			"mode":     sigMode,
 			"issuer":   sigIssuer,
 			"identity": sigIdentity,
 		},
 		"provenance": map[string]interface{}{
-			"present": false,
+			"present":        provPresent,
+			"builder_id":     provBuilderID,
+			"source_repo":    provSourceRepo,
+			"subject_digest": provSubjectDigest,
 		},
 		"sbom": map[string]interface{}{
 			"present":         sbomPresent,
@@ -1195,44 +1311,20 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		},
 		"risk": map[string]interface{}{
 			"score":                  riskScore,
-			"threshold":              65,
+			"threshold":              nsPolicy.MaxDependencyRiskScore,
 			"has_malicious_packages": hasMalicious,
+			"scorer_path":            riskScorerPath,
 		},
 		"freshness": map[string]interface{}{
-			"built_at": builtAt,
-			"rollback": rollbackDetected,
+			"built_at":      builtAt,
+			"max_age_hours": maxAgeHours,
+			"rollback":      rollbackDetected,
 		},
 		"workload": map[string]interface{}{
 			"privileged":   meta.Privileged,
 			"host_network": meta.HostNetwork,
 			"host_path":    meta.HostPath,
 		},
-	}
-
-	if slsaStmt, exists := target.Attestations[verify.PredicateSLSAProvenance]; exists {
-		var pred verify.SLSAPredicate
-		if err := json.Unmarshal(slsaStmt.Predicate, &pred); err == nil && pred.RunDetails.Builder.ID != "" {
-			opaInput["provenance"] = map[string]interface{}{
-				"present":        true,
-				"builder_id":     pred.RunDetails.Builder.ID,
-				"source_repo":    pred.BuildDefinition.ExternalParameters.Workflow.Repository,
-				"subject_digest": digest,
-			}
-		} else {
-			// Unpack if wrapped inside an in-toto statement
-			var inner verify.AttestationStatement
-			if err := json.Unmarshal(slsaStmt.Predicate, &inner); err == nil && len(inner.Predicate) > 0 {
-				var innerPred verify.SLSAPredicate
-				if err := json.Unmarshal(inner.Predicate, &innerPred); err == nil && innerPred.RunDetails.Builder.ID != "" {
-					opaInput["provenance"] = map[string]interface{}{
-						"present":        true,
-						"builder_id":     innerPred.RunDetails.Builder.ID,
-						"source_repo":    innerPred.BuildDefinition.ExternalParameters.Workflow.Repository,
-						"subject_digest": digest,
-					}
-				}
-			}
-		}
 	}
 
 	opaResp, err := s.policyEngine.Evaluate(ctx, opaInput)
@@ -1252,7 +1344,7 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 		})
 	}
 
-	// Track admitted tag & newest build timestamp if allowed
+	// Track and persist admitted tag & newest build timestamp if allowed
 	if opaResp.Verdict == "allow" {
 		s.admittedTagsMu.Lock()
 		s.admittedTags[imageRef] = digest
@@ -1263,6 +1355,11 @@ func (s *AdmissionServer) evaluateContainerWithDigest(ctx context.Context, image
 				s.admittedBuildTimes[buildKey] = parsedBuiltAt
 			}
 			s.admittedBuildTimesMu.Unlock()
+		}
+		if s.statePath != "" {
+			if saveErr := s.savePersistedState(); saveErr != nil {
+				slog.Warn("Failed to persist admission state", "path", s.statePath, "error", saveErr)
+			}
 		}
 	}
 
@@ -1502,7 +1599,10 @@ func (s *AdmissionServer) validateBreakGlass(bg BreakGlassMetadata) bool {
 }
 
 func evaluateComponentsInProcess(components []risk.Component) (int, bool) {
-	maxScore := 10
+	if len(components) == 0 {
+		return 100, false
+	}
+	maxScore := 0
 	hasMalicious := false
 	for _, c := range components {
 		name := strings.ToLower(c.Name)
@@ -1518,5 +1618,193 @@ func evaluateComponentsInProcess(components []risk.Component) (int, bool) {
 		}
 	}
 	return maxScore, hasMalicious
+}
+
+func (s *AdmissionServer) getNamespacePolicy(ctx context.Context, namespace string) NamespaceTrustPolicy {
+	antiRollback := true
+	base := NamespaceTrustPolicy{
+		Mode:                   s.getNamespaceMode(namespace),
+		MaxDependencyRiskScore: 65,
+		MaxImageAgeDays:        30,
+		AntiRollback:           &antiRollback,
+		TrustedBuilders: []string{
+			"https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v2.0.0",
+		},
+		ExpectedSourceRepo: "https://github.com/BYTEGUARDIAN14/aegischain",
+	}
+
+	s.namespacePoliciesMu.RLock()
+	override, found := s.namespacePolicies[namespace]
+	s.namespacePoliciesMu.RUnlock()
+
+	if !found {
+		if k8sPol, ok := s.fetchK8sNamespaceTrustPolicy(ctx, namespace); ok {
+			override = k8sPol
+			found = true
+			s.namespacePoliciesMu.Lock()
+			s.namespacePolicies[namespace] = k8sPol
+			s.namespacePoliciesMu.Unlock()
+		}
+	}
+
+	if found {
+		if override.Mode != "" {
+			base.Mode = override.Mode
+		}
+		if override.MaxDependencyRiskScore > 0 {
+			base.MaxDependencyRiskScore = override.MaxDependencyRiskScore
+		}
+		if override.MaxImageAgeDays > 0 {
+			base.MaxImageAgeDays = override.MaxImageAgeDays
+		}
+		if override.AntiRollback != nil {
+			base.AntiRollback = override.AntiRollback
+		}
+		if len(override.TrustedBuilders) > 0 {
+			base.TrustedBuilders = override.TrustedBuilders
+		}
+		if override.ExpectedSourceRepo != "" {
+			base.ExpectedSourceRepo = override.ExpectedSourceRepo
+		}
+	}
+
+	return base
+}
+
+func (s *AdmissionServer) fetchK8sNamespaceTrustPolicy(ctx context.Context, namespace string) (NamespaceTrustPolicy, bool) {
+	host := os.Getenv("KUBERNETES_SERVICE_HOST")
+	port := os.Getenv("KUBERNETES_SERVICE_PORT")
+	if host == "" || port == "" {
+		return NamespaceTrustPolicy{}, false
+	}
+	tokenBytes, err := os.ReadFile("/var/run/secrets/kubernetes.io/serviceaccount/token")
+	if err != nil {
+		return NamespaceTrustPolicy{}, false
+	}
+	caBytes, err := os.ReadFile("/var/run/secrets/kubernetes.io/serviceaccount/ca.crt")
+	if err != nil {
+		return NamespaceTrustPolicy{}, false
+	}
+	pool := x509.NewCertPool()
+	if !pool.AppendCertsFromPEM(caBytes) {
+		return NamespaceTrustPolicy{}, false
+	}
+
+	client := &http.Client{
+		Timeout: 2 * time.Second,
+		Transport: &http.Transport{
+			TLSClientConfig: &tls.Config{
+				RootCAs:    pool,
+				MinVersion: tls.VersionTLS12,
+			},
+		},
+	}
+
+	apiURL := fmt.Sprintf("https://%s:%s/apis/aegischain.dev/v1alpha1/namespaces/%s/trustpolicies", host, port, namespace)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, apiURL, nil)
+	if err != nil {
+		return NamespaceTrustPolicy{}, false
+	}
+	req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(string(tokenBytes)))
+
+	resp, err := client.Do(req)
+	if err != nil || resp.StatusCode != http.StatusOK {
+		if resp != nil {
+			resp.Body.Close()
+		}
+		return NamespaceTrustPolicy{}, false
+	}
+	defer resp.Body.Close()
+
+	var list struct {
+		Items []struct {
+			Spec NamespaceTrustPolicy `json:"spec"`
+		} `json:"items"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&list); err != nil || len(list.Items) == 0 {
+		return NamespaceTrustPolicy{}, false
+	}
+	return list.Items[0].Spec, true
+}
+
+func (s *AdmissionServer) loadTrustPoliciesFile(path string) error {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var policies map[string]NamespaceTrustPolicy
+	if err := json.Unmarshal(raw, &policies); err != nil {
+		return err
+	}
+	s.namespacePoliciesMu.Lock()
+	defer s.namespacePoliciesMu.Unlock()
+	for ns, pol := range policies {
+		s.namespacePolicies[ns] = pol
+	}
+	return nil
+}
+
+func (s *AdmissionServer) loadPersistedState() error {
+	raw, err := os.ReadFile(s.statePath)
+	if err != nil {
+		return err
+	}
+	var st PersistedAdmissionState
+	if err := json.Unmarshal(raw, &st); err != nil {
+		return err
+	}
+	s.admittedTagsMu.Lock()
+	for k, v := range st.AdmittedTags {
+		s.admittedTags[k] = v
+	}
+	s.admittedTagsMu.Unlock()
+
+	s.admittedBuildTimesMu.Lock()
+	for k, v := range st.AdmittedBuildTimes {
+		s.admittedBuildTimes[k] = v
+	}
+	s.admittedBuildTimesMu.Unlock()
+	slog.Info("Loaded persisted admission state",
+		"path", s.statePath,
+		"admitted_tags", len(st.AdmittedTags),
+		"admitted_build_times", len(st.AdmittedBuildTimes),
+	)
+	return nil
+}
+
+func (s *AdmissionServer) savePersistedState() error {
+	if s.statePath == "" {
+		return nil
+	}
+	s.admittedTagsMu.RLock()
+	tagsCopy := make(map[string]string, len(s.admittedTags))
+	for k, v := range s.admittedTags {
+		tagsCopy[k] = v
+	}
+	s.admittedTagsMu.RUnlock()
+
+	s.admittedBuildTimesMu.RLock()
+	timesCopy := make(map[string]time.Time, len(s.admittedBuildTimes))
+	for k, v := range s.admittedBuildTimes {
+		timesCopy[k] = v
+	}
+	s.admittedBuildTimesMu.RUnlock()
+
+	st := PersistedAdmissionState{
+		AdmittedTags:       tagsCopy,
+		AdmittedBuildTimes: timesCopy,
+	}
+	data, err := json.MarshalIndent(st, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(s.statePath), 0750); err != nil {
+		return err
+	}
+	tmpPath := s.statePath + ".tmp"
+	if err := os.WriteFile(tmpPath, data, 0600); err != nil {
+		return err
+	}
+	return os.Rename(tmpPath, s.statePath)
 }
 

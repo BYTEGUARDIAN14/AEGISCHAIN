@@ -169,3 +169,19 @@ type BreakGlassMetadata struct {
 	Approver  string
 	ExpiresAt time.Time
 }
+
+// NamespaceTrustPolicy models per-namespace TrustPolicy CRD specification.
+type NamespaceTrustPolicy struct {
+	Mode                   string   `json:"mode"`
+	MaxDependencyRiskScore int      `json:"maxDependencyRiskScore"`
+	MaxImageAgeDays        int      `json:"maxImageAgeDays"`
+	AntiRollback           *bool    `json:"antiRollback,omitempty"`
+	TrustedBuilders        []string `json:"trustedBuilders,omitempty"`
+	ExpectedSourceRepo     string   `json:"expectedSourceRepo,omitempty"`
+}
+
+// PersistedAdmissionState stores admitted tags and newest build timestamps across webhook restarts.
+type PersistedAdmissionState struct {
+	AdmittedTags       map[string]string    `json:"admitted_tags"`
+	AdmittedBuildTimes map[string]time.Time `json:"admitted_build_times"`
+}

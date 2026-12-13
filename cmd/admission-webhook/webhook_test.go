@@ -555,3 +555,52 @@ func TestDSSEInProcessAttestationVerification(t *testing.T) {
 	assert.False(t, ecdsa.VerifyASN1(trustedPub, h[:], corruptedSig), "Corrupted signature bytes MUST fail verification")
 }
 
+func TestPersistenceAcrossRestartAndTrustPolicyThreshold(t *testing.T) {
+	ctx := context.Background()
+	tempDir := t.TempDir()
+	certFile := filepath.Join(tempDir, "tls.crt")
+	keyFile := filepath.Join(tempDir, "tls.key")
+	_, err := GenerateSelfSignedCert(certFile, keyFile)
+	require.NoError(t, err)
+
+	stateFile := filepath.Join(tempDir, "admission-state.json")
+	cfg := Config{
+		Port:              "8443",
+		TLSCertFile:       certFile,
+		TLSKeyFile:        keyFile,
+		PoliciesDir:       filepath.Join("..", "..", "policies"),
+		DataDir:           filepath.Join("..", "..", "policies", "data"),
+		PublicKeyPath:     filepath.Join("..", "..", "deploy", "keys", "cosign.pub"),
+		StatePath:         stateFile,
+		EnforceNamespaces: []string{"prod"},
+		AuditNamespaces:   []string{"staging"},
+		DefaultMode:       "enforce",
+		Timeout:           5 * time.Second,
+		NamespacePolicies: map[string]NamespaceTrustPolicy{
+			"prod": {
+				Mode:                   "enforce",
+				MaxDependencyRiskScore: 40,
+				MaxImageAgeDays:        15,
+			},
+		},
+	}
+
+	srv1, err := NewAdmissionServer(ctx, cfg)
+	require.NoError(t, err)
+	pol := srv1.getNamespacePolicy(ctx, "prod")
+	assert.Equal(t, 40, pol.MaxDependencyRiskScore)
+	assert.Equal(t, 15, pol.MaxImageAgeDays)
+
+	// Simulate an admitted tag + newer build timestamp saved to disk
+	newerTime := time.Now().UTC().Add(-1 * time.Hour)
+	srv1.admittedTags["127.0.0.1:5001/persisted-app:v1"] = "sha256:aaaa"
+	srv1.admittedBuildTimes["prod:127.0.0.1:5001/persisted-app"] = newerTime
+	require.NoError(t, srv1.savePersistedState())
+
+	// Start a fresh AdmissionServer instance (simulating pod/process restart)
+	srv2, err := NewAdmissionServer(ctx, cfg)
+	require.NoError(t, err)
+	assert.Equal(t, "sha256:aaaa", srv2.admittedTags["127.0.0.1:5001/persisted-app:v1"])
+	assert.True(t, srv2.admittedBuildTimes["prod:127.0.0.1:5001/persisted-app"].Equal(newerTime))
+}
+
