@@ -1,0 +1,60 @@
+{{- if .Values.riskScorer.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "aegischain.fullname" . }}-risk-scorer
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aegischain.labels" . | nindent 4 }}
+    app.kubernetes.io/component: risk-scorer
+spec:
+  replicas: {{ .Values.riskScorer.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "aegischain.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: risk-scorer
+  template:
+    metadata:
+      labels:
+        {{- include "aegischain.labels" . | nindent 8 }}
+        app.kubernetes.io/component: risk-scorer
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: risk-scorer
+          image: "{{ .Values.riskScorer.image.repository }}:{{ .Values.riskScorer.image.tag }}"
+          imagePullPolicy: {{ .Values.riskScorer.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - containerPort: {{ .Values.riskScorer.service.port }}
+              name: http
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ .Values.riskScorer.service.port }}
+              scheme: HTTP
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ .Values.riskScorer.service.port }}
+              scheme: HTTP
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.riskScorer.resources | nindent 12 }}
+{{- end }}

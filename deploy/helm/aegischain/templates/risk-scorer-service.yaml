@@ -1,0 +1,21 @@
+{{- if .Values.riskScorer.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "aegischain.fullname" . }}-risk-scorer
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aegischain.labels" . | nindent 4 }}
+    app.kubernetes.io/component: risk-scorer
+spec:
+  type: {{ .Values.riskScorer.service.type }}
+  ports:
+    - port: {{ .Values.riskScorer.service.port }}
+      targetPort: {{ .Values.riskScorer.service.port }}
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: {{ include "aegischain.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: risk-scorer
+{{- end }}
