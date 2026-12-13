@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "aegischain.fullname" . }}-cosign-pub
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aegischain.labels" . | nindent 4 }}
+data:
+  cosign.pub: |
+{{- if .Values.webhook.publicKeyData }}
+{{ .Values.webhook.publicKeyData | indent 4 }}
+{{- else }}
+{{ .Files.Get "files/cosign.pub" | indent 4 }}
+{{- end }}
